@@ -1,0 +1,518 @@
+﻿
+@{
+    ViewBag.Title = "DailyWorkForm_Coordi";
+    Layout = "~/Views/Shared/Coordinator_LayoutPage1.cshtml";
+}
+
+<style>
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-size: 14px;
+        table-layout: fixed; /* keeps column widths consistent */
+    }
+
+        table th:nth-child(6),
+        table td:nth-child(6) {
+            width: 30%; /* or 250px — increase as needed */
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+    /* Description text wrapper */
+    td .short-desc,
+    td .full-desc {
+        display: block;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+
+
+    .form-wrapper {
+        max-width: 800px;
+        margin: 40px auto; /* This centers the form within the layout content */
+        padding: 20px;
+    }
+
+    .form-container {
+        background: #fff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        border-radius: 10px;
+    }
+
+    h2 {
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin-bottom: 20px;
+        color: #666;
+    }
+
+    .row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+        .row > * {
+            flex: 1;
+        }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        background: #f9f9f9;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    .card {
+        border: 1px solid #ddd;
+        padding: 20px;
+        border-radius: 8px;
+        background: #fafafa;
+        margin-top: 10px;
+    }
+
+    .btn {
+        background-color: #5E936C;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+        .btn:hover {
+            background-color: #93DA97;
+        }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+        table th, table td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+    }
+
+    /*remove btn*/
+
+    button.remove-btn {
+        background-color: #e74c3c; /* red color */
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: background-color 0.3s ease;
+    }
+
+        button.remove-btn:hover {
+            background-color: #c0392b; /* darker red on hover */
+        }
+
+    /*modal style*/
+
+    /* Modal container */
+    .slide-modal {
+        position: fixed;
+        top: 0;
+        right: -75%; /* Slide in from right */
+        width: 75%;
+        height: 100%;
+        background-color: #fff;
+        box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        transition: right 0.4s ease;
+        overflow-y: auto;
+    }
+
+        /* Modal open state */
+        .slide-modal.open {
+            right: 0;
+        }
+
+    /* Modal content */
+    .slide-modal-content {
+        padding: 20px;
+        position: relative;
+    }
+
+    /* Close button */
+    .slide-modal .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 28px;
+        font-weight: bold;
+        color: #333;
+        cursor: pointer;
+    }
+</style>
+
+@using (Html.BeginForm("Coord_DailyWorkSubmit", "Coordinator", FormMethod.Post, new { id = "dailyWorkForm" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-container">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Daily Work Status</h2>
+            <button type="button" class="btn" onclick="openWorkListModal()">Work List</button>
+        </div>
+
+        <div class="row">
+            <div>
+                <label>Date</label>
+                <input type="date" name="WorkDate" />
+            </div>
+            <div>
+                <label>Work Name</label>
+                <input type="text" name="ProjectName" placeholder="Project Name" id="projectName" />
+            </div>
+            <div>
+                <label>Status</label>
+                <select id="status">
+                    <option value="">Select</option>
+                    <option>Pending</option>
+                    <option>In-progress</option>
+                    <option>Completed</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div>
+                <label>Start Time</label>
+                <input type="time" id="startTime" />
+            </div>
+            <div>
+                <label>End Time</label>
+                <input type="time" id="endTime" />
+            </div>
+            <div>
+                <label>Work Description</label>
+                <textarea id="workDesc" placeholder="Describe the work" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="button" class="btn" onclick="addTask()">+ Add Task</button>
+        </div>
+
+
+        <table id="taskTable" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Sl No</th>
+                    <th>Work Name</th>
+                    <th>Status</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="taskInputsContainer"></div>
+
+        <button class="btn" type="submit">Submit</button>
+    </div>
+}
+
+<!-- Work List Modal -->
+<div id="workListModal" class="slide-modal">
+    <div class="slide-modal-content">
+        <span class="close-btn" onclick="closeWorkListModal()">&times;</span>
+        <h3 class="text-success">WORK LIST</h3>
+        <div id="workListContent">
+            <!-- You can populate this dynamically -->
+            <p>Loading work list...</p>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    let taskIndex = 0;
+
+    function addTask() {
+        const workName = document.getElementById("projectName").value.trim();
+        const status = document.getElementById("status").value.trim();
+        const startTime = document.getElementById("startTime").value.trim();
+        const endTime = document.getElementById("endTime").value.trim();
+        const workDesc = document.getElementById("workDesc").value.trim();
+
+        // Validate fields
+        if (!workName) {
+            Swal.fire("Missing Field", "Please enter Work Name.", "warning");
+            return;
+        }
+        if (!status) {
+            Swal.fire("Missing Field", "Please select Status.", "warning");
+            return;
+        }
+        if (!startTime) {
+            Swal.fire("Missing Field", "Please enter Start Time.", "warning");
+            return;
+        }
+        if (!endTime) {
+            Swal.fire("Missing Field", "Please enter End Time.", "warning");
+            return;
+        }
+        if (!workDesc) {
+            Swal.fire("Missing Field", "Please enter Work Description.", "warning");
+            return;
+        }
+
+
+        const minTime = "08:30";
+        const maxTime = "17:30";
+
+        if (startTime < minTime || startTime > maxTime) {
+            Swal.fire(
+                "Invalid Time",
+                "Start Time must be between 08:30 AM and 05:30 PM.",
+                "warning"
+            );
+            return;
+        }
+
+        if (endTime < minTime || endTime > maxTime) {
+            Swal.fire(
+                "Invalid Time",
+                "End Time must be between 08:30 AM and 05:30 PM.",
+                "warning"
+            );
+            return;
+        }
+
+        if (startTime >= endTime) {
+            Swal.fire(
+                "Invalid Time Range",
+                "Start Time must be less than End Time.",
+                "warning"
+            );
+            return;
+        }
+
+        const shortDesc = workDesc.length > 40
+            ? workDesc.substring(0, 40) + '...'
+            : workDesc;
+
+        const table = document.getElementById("taskTable");
+        const tbody = table.querySelector("tbody");
+        const serialNo = tbody.rows.length + 1;
+
+        const row = document.createElement("tr");
+        row.setAttribute("data-index", taskIndex);
+        row.innerHTML = `
+            <td>${serialNo}</td>
+            <td>${workName}</td>
+            <td>${status}</td>
+            <td>${startTime}</td>
+            <td>${endTime}</td>
+            <td>
+                <div class="short-desc" style="white-space: pre-wrap;">${shortDesc}</div>
+                ${workDesc.length > 40 ? `<a href="#" class="read-more" data-full="${workDesc}">Read more</a>` : ''}
+            </td>
+            <td>
+                <button type="button" class="remove-btn" onclick="removeTask(this)">Remove</button>
+            </td>
+        `;
+        tbody.appendChild(row);
+        table.style.display = "table";
+
+        const container = document.getElementById("taskInputsContainer");
+        const taskHtml = `
+            <div class="task-group" data-index="${taskIndex}">
+                <input type="hidden" name="Tasks[${taskIndex}].WorkName" value="${workName}" />
+                <input type="hidden" name="Tasks[${taskIndex}].Status" value="${status}" />
+                <input type="hidden" name="Tasks[${taskIndex}].StartTime" value="${startTime}" />
+                <input type="hidden" name="Tasks[${taskIndex}].EndTime" value="${endTime}" />
+                <input type="hidden" name="Tasks[${taskIndex}].WorkDescription" value="${escapeHtml(workDesc)}" />
+            </div>
+        `;
+        container.insertAdjacentHTML("beforeend", taskHtml);
+        taskIndex++;
+
+        // Clear fields
+        document.getElementById("projectName").value = "";
+        document.getElementById("status").value = "";
+        document.getElementById("startTime").value = "";
+        document.getElementById("endTime").value = "";
+        document.getElementById("workDesc").value = "";
+    }
+
+
+
+    function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    function removeTask(button) {
+        const row = button.closest("tr");
+        const index = row.getAttribute("data-index");
+        row.remove();
+
+        const inputGroup = document.querySelector(
+            `#taskInputsContainer .task-group[data-index='${index}']`
+        );
+        if (inputGroup) inputGroup.remove();
+
+        const tbody = document.querySelector("#taskTable tbody");
+        Array.from(tbody.rows).forEach((r, i) => {
+            r.cells[0].textContent = i + 1;
+        });
+
+        if (tbody.rows.length === 0) {
+            document.getElementById("taskTable").style.display = "none";
+        }
+    }
+
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.addEventListener("click", function (e) {
+        if (e.target && e.target.classList.contains("read-more")) {
+            e.preventDefault();
+            const link = e.target;
+            const cell = link.parentElement;
+            const shortDescDiv = cell.querySelector(".short-desc");
+            const fullDesc = link.getAttribute("data-full");
+
+            if (link.textContent === "Read more") {
+                shortDescDiv.textContent = fullDesc;
+                link.textContent = "Read less";
+            } else {
+                shortDescDiv.textContent = fullDesc.substring(0, 40) + '...';
+                link.textContent = "Read more";
+            }
+        }
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("dailyWorkForm");
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault(); // Stop default submission
+
+            const taskCount = document.querySelectorAll("#taskInputsContainer .task-group").length;
+
+            if (taskCount === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'No Tasks Added',
+                    text: 'Please add at least one task before submitting.'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to submit the daily work?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, submit it!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit(); // Submit the form if confirmed
+                }
+            });
+        });
+    });
+</script>
+
+
+@{
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+}
+
+@if (!string.IsNullOrEmpty(success))
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: '@success'
+        });
+    </script>
+}
+else if (!string.IsNullOrEmpty(error))
+{
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: '@error'
+        });
+    </script>
+}
+
+<script>
+    function openWorkListModal() {
+
+        var url = '@Url.Action("GetDailyWorkList", "Coordinator")';
+        fetch(url)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('workListContent').innerHTML = html;
+                document.getElementById('workListModal').classList.add('open');
+            })
+            .catch(err => {
+                console.error('Failed to load work list', err);
+                Swal.fire('Error', 'Failed to load work list', 'error');
+            });
+    }
+
+    function closeWorkListModal() {
+        document.getElementById('workListModal').classList.remove('open');
+    }
+</script>
+
+
+
+

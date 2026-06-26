@@ -1,0 +1,85 @@
+﻿@model List<CRF_TRACKER.Models.BRSViewModel>
+@{
+    ViewBag.Title = "MonthlyReport";
+    Layout = "~/Views/Shared/CTO_LayoutPage.cshtml";
+}
+
+<h5 class="mb-3">CRF Report</h5>
+
+@if (Model != null && Model.Any())
+{
+    int sl = 1;
+
+    <div class="d-flex justify-content-end mb-2">
+        <button type="button" id="btnDownloadExcel" class="btn btn-success">
+            Download Excel
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped" id="crfTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>No</th>
+                    <th>CRF ID</th>
+                    <th>Module Name</th>
+                    <th>CRF Title</th>
+                    <th>Status</th>
+                    <th>Requested By</th>
+                    <th>Department</th>
+                    <th>Assigned By</th>
+                    <th>Developer</th>
+                    <th>Requested Date</th>
+                    <th>Target Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@sl</td>
+                        <td>@item.CRF_ID</td>
+                        <td>@item.ModuleName</td>
+                        <td>@item.Module_Title</td>
+                        <td>@item.StatusText</td>
+                        <td>@item.SubmittedByName</td>
+                        <td>@item.RequestedByDepartment</td>
+                        <td>@item.AssignedByName</td>
+                        <td>@item.DeveloperName</td>
+                        <td>@item.SubmittedDate.ToString("dd-MMM-yyyy")</td>
+                        <td>
+                            @(item.ExpectedDate.HasValue
+                                ? item.ExpectedDate.Value.ToString("dd-MMM-yyyy")
+                                : "--")
+                        </td>
+                    </tr>
+                    sl++;
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning mt-3 text-center">
+        No data found.
+    </div>
+}
+
+<script>
+    document.getElementById("btnDownloadExcel")?.addEventListener("click", function () {
+        var table = document.getElementById("crfTable");
+        if (!table) return;
+
+        var html = table.outerHTML;
+
+        // Create a download link
+        var url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "CRF_Report.xls";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    });
+</script>

@@ -1,0 +1,194 @@
+﻿@model List<CRF_TRACKER.Models.ProductionDisplay>
+
+@{
+    ViewBag.Title = "GetUAT_ProductionDetails";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="card bg-white shadow-sm rounded-3 p-4 mt-4" style="border: none;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">Production Details</h4>
+        @*<span class="badge bg-primary text-white px-3 py-2 fs-6">
+            @(Model != null ? Model.Count : 0) Record(s)
+        </span>*@
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mt-2" style="background: #f9fbff; border-radius: 12px; padding: 20px;">
+            <thead>
+                <tr>
+                    <th>Module ID</th>
+                    <th>Module Title</th>
+                    <th>Module Name</th>
+                    <th>Product Description</th>
+                    <th>Prod Date</th>
+                    <th>UAT Sent Date</th>
+                    <th>Client UAT Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        string statusText = "";
+                        string statusColor = "";
+                        string statusClass = "";
+
+                        if (item.UAT_Status == 3 && item.Prod_Status == 1 && item.Status == 29)
+                        {
+                            statusText = "Sent for Production";
+                            statusColor = "#8B4513"; // brown
+                            statusClass = "brown-status";
+                        }
+                        else if (item.UAT_Status == 4 && item.Prod_Status == 2 && item.Status == 30)
+                        {
+                            statusText = "Sent for Live Verification";
+                            statusColor = "#0f9d58"; // green
+                            statusClass = "green-status";
+                        }
+                        else if (item.UAT_Status == 5 && item.Prod_Status == 3 && item.Status == 31)
+                        {
+                            statusText = "Live";
+                            statusColor = "#003366"; // dark blue
+                            statusClass = "blue-status";
+                        }
+                        else if (item.UAT_Status == 6 && item.Prod_Status == 4 && item.Status == 32)
+                        {
+                            statusText = "Live & closed";
+                            statusColor = "#277d5a"; // dark blue
+                            statusClass = "close-status";
+                        }
+
+                        <tr>
+                            <td>@item.Module_ID</td>
+                            <td>@(item.Module_Title ?? "-")</td>
+                            <td>@(item.Module_Name ?? "-")</td>
+                            <td>@(item.Product_Descr ?? "-")</td>
+                            <td>@(item.Prod_Date.HasValue ? item.Prod_Date.Value.ToString("dd-MMM-yyyy hh:mm tt") : "-")</td>
+                            <td>@(item.UAT_Sent_Date.HasValue ? item.UAT_Sent_Date.Value.ToString("dd-MMM-yyyy hh:mm tt") : "-")</td>
+                            <td>@(item.Client_UAT_Date.HasValue ? item.Client_UAT_Date.Value.ToString("dd-MMM-yyyy hh:mm tt") : "-")</td>
+                            <td class="@statusClass">
+                                <span class="status-dot" style="background-color:@statusColor;"></span>
+                                <strong style="color:@statusColor;">@statusText</strong>
+                            </td>
+                            <td>
+                                @if (item.UAT_Status != 4 && item.UAT_Status != 5 && item.UAT_Status != 6)
+                                {
+                                    <button type="button"
+                                            class="btn btn-link text-success p-0 mark-release-btn"
+                                            data-id="@item.Module_ID"
+                                            data-name="@item.Module_Name">
+                                        <i class="fa-solid fa-check-circle me-1"></i>Release
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-dark">-----</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="fa-solid fa-circle-info me-2"></i>No UAT or Production records found.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .table {
+        border-collapse: separate !important;
+        border-spacing: 0 12px !important;
+    }
+
+    thead th {
+        background: transparent !important;
+        border-bottom: none !important;
+        color: #6c7a93;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    tbody tr {
+        background: white;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.05);
+        border-radius: 12px;
+    }
+
+    tbody td {
+        vertical-align: middle !important;
+        padding: 12px 15px;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        padding: 6px 10px;
+        border-radius: 8px;
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $(".mark-release-btn").click(function () {
+            var moduleId = $(this).data("id");
+            var moduleName = $(this).data("name");
+
+            // SweetAlert confirmation
+            Swal.fire({
+                title: "Confirm Release",
+                html: "Are you sure you want to <b>mark " + moduleName + "</b> as released?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Release it!",
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#198754",
+                cancelButtonColor: "#6c757d"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // AJAX POST to the controller
+                    $.ajax({
+                        url: '@Url.Action("MarkModuleReleased", "Developer")', // 👈 Change to your actual controller name
+                        type: 'POST',
+                        data: { moduleId: moduleId },
+                        success: function () {
+                            Swal.fire({
+                                title: "Released!",
+                                text: "Module has been marked as released successfully.",
+                                icon: "success",
+                                confirmButtonColor: "#198754"
+                            }).then(() => {
+                                location.reload(); // Reload to reflect status update
+                            });
+                        },
+                        error: function (xhr, status, error) {
+                            Swal.fire({
+                                title: "Error!",
+                                text: "Something went wrong: " + xhr.responseText,
+                                icon: "error",
+                                confirmButtonColor: "#d33"
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>

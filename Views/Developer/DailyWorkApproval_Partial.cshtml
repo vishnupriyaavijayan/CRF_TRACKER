@@ -1,0 +1,185 @@
+﻿<div class="rounded-request-modal animate-zoom-in">
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <h4 class="modal-title mb-3">Daily Work Approval</h4>
+
+    @using (Html.BeginForm("DevDailyWork_DateApprovSubmit", "Developer", FormMethod.Post, new { id = "approvalForm" }))
+    {
+        <!-- Hidden fields to send CRF / Task -->
+        <input type="hidden" id="CrfId" name="CrfId" />
+        <input type="hidden" id="TaskId" name="TaskId" />
+
+        <div class="form-group mb-3">
+            <label for="RequestDate">Select Date</label>
+            <input type="date" id="RequestDate" name="RequestDate" class="form-control" required />
+        </div>
+
+        <div class="form-group mb-4">
+            <label for="RequestDescription">Description</label>
+            <textarea id="RequestDescription" name="RequestDescription" rows="4" class="form-control" placeholder="Enter your reason..." required></textarea>
+        </div>
+
+        <div class="text-end">
+            <button type="submit" class="btn btn-danger">Submit Request</button>
+        </div>
+    }
+</div>
+
+<style>
+    .rounded-request-modal {
+        width: 480px;
+        background-color: #fff;
+        border-radius: 8px;
+        padding: 30px 35px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        animation: zoomInModal 0.4s ease-in-out;
+    }
+
+        .rounded-request-modal .btn-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .rounded-request-modal .modal-title {
+            font-weight: 600;
+            font-size: 20px;
+            color: #222;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .rounded-request-modal label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .rounded-request-modal .form-control {
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+
+            .rounded-request-modal .form-control:focus {
+                border-color: #dc3545;
+                outline: none;
+                box-shadow: 0 0 6px rgba(220, 53, 69, 0.3);
+            }
+
+        .rounded-request-modal textarea {
+            resize: none;
+        }
+
+    .text-end {
+        text-align: right;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border: none;
+        color: white;
+        padding: 8px 22px;
+        font-size: 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-danger:hover {
+            background-color: #b02a37;
+        }
+
+    @@keyframes zoomInModal {
+        0% {
+            transform: scale(0.3);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .animate-zoom-in {
+        animation: zoomInModal 0.4s ease-in-out;
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Call this function when opening the approval modal
+    function openApprovalModal(crfId, taskId = null) {
+        $('#CrfId').val(crfId);
+        $('#TaskId').val(taskId);
+        $('#RequestDate').val('');
+        $('#RequestDescription').val('');
+    }
+
+    $(document).ready(function () {
+        let isSubmitting = false;
+
+        $('#approvalForm').off('submit').on('submit', function (e) {
+            e.preventDefault();
+
+            if (isSubmitting) return;
+            isSubmitting = true;
+
+            const $submitBtn = $(this).find(':submit');
+            $submitBtn.prop('disabled', true);
+
+            $.ajax({
+                url: $(this).attr('action'),
+                type: $(this).attr('method'),
+                data: $(this).serialize(),
+
+                success: function (response) {
+                    if (response.trim() === "success") {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: 'Approval request submitted successfully!',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                window.location.href = '@Url.Action("StartedCRFList", "Developer")';
+                            }
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response
+                        });
+                        isSubmitting = false;
+                        $submitBtn.prop('disabled', false);
+                    }
+                },
+
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'An unexpected error occurred.'
+                    });
+                    isSubmitting = false;
+                    $submitBtn.prop('disabled', false);
+                }
+            });
+        });
+    });
+</script>

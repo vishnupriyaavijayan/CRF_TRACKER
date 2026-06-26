@@ -1,0 +1,133 @@
+﻿@model CRF_TRACKER.Models.ModifyReturnedCRFModel
+
+
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-warning text-dark fw-bold">
+        Returned CRF – Modify & Resubmit
+    </div>
+
+    <div class="card-body">
+
+        <!-- ✅ STATUS ALERT -->
+        @if (TempData["Success"] != null || TempData["Error"] != null)
+        {
+            bool isSuccess = TempData["Success"] != null;
+            <div id="statusAlert"
+                 class="alert @(isSuccess ? "alert-success" : "alert-danger") alert-dismissible fade"
+                 role="alert"
+                 style="display:none;">
+                <i class="fa @(isSuccess ? "fa-check-circle" : "fa-exclamation-triangle") me-1"></i>
+                @(TempData["Success"] ?? TempData["Error"])
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- ✅ CEO POST -->
+        <form method="post"
+              action="@Url.Action("ModifyReturnedCRF_CEO", "CEO")"
+              enctype="multipart/form-data">
+
+            @Html.HiddenFor(m => m.Module_Id)
+
+            <!-- ROW 1 -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="fw-bold">Module Name</label>
+                    <input class="form-control" value="@Model.ModuleName" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="fw-bold">Department</label>
+                    <input class="form-control" value="@Model.DepartmentName" readonly />
+                </div>
+            </div>
+
+            <!-- ROW 2 -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="fw-bold">Priority</label>
+                    @Html.DropDownListFor(
+                        m => m.Priority,
+                        new SelectList(new[] { "Low", "Medium", "High" }, Model.Priority),
+                        "-- Select Priority --",
+                        new { @class = "form-select" }
+                    )
+                </div>
+
+                <div class="col-md-6">
+                    <label class="fw-bold">Expected Date</label>
+                    @Html.TextBoxFor(
+                        m => m.ExpectedDate,
+                        "{0:yyyy-MM-dd}",
+                        new { @class = "form-control", type = "date" }
+                    )
+                </div>
+            </div>
+
+            <!-- ROW 3 -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="fw-bold">Requirement Description</label>
+                    @Html.TextAreaFor(
+                        m => m.RequirementDesc,
+                        new { @class = "form-control", rows = 4 }
+                    )
+                </div>
+
+                <div class="col-md-6">
+                    <label class="fw-bold">Supporting Document</label>
+
+                    @if (Model.HasFile)
+                    {
+                        <div class="mb-2 p-2 border rounded bg-light d-flex justify-content-between align-items-center">
+                            <span class="text-success fw-bold">
+                                <i class="fa fa-paperclip me-1"></i> Existing File
+                            </span>
+                            <a class="btn btn-sm btn-outline-primary"
+                               target="_blank"
+                               href="@Url.Action("ViewCRFFile", "CEO", new { moduleId = Model.Module_Id })">
+                                View
+                            </a>
+                        </div>
+                    }
+
+                    <input type="file" name="UploadedFile" class="form-control" />
+                </div>
+            </div>
+
+            <!-- RETURN REMARK -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <label class="fw-bold text-danger">Return Remark</label>
+                    <textarea class="form-control bg-light" rows="3" readonly>
+@Model.ReturnRemark
+                    </textarea>
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="text-end">
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="fa fa-paper-plane me-1"></i>
+                    Modify & Resubmit
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var alertBox = document.getElementById("statusAlert");
+        if (alertBox) {
+            alertBox.style.display = "block";
+            alertBox.classList.add("show");
+
+            setTimeout(function () {
+                alertBox.classList.remove("show");
+            }, 4000);
+        }
+    });
+</script>

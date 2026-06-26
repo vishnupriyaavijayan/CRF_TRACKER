@@ -1,0 +1,209 @@
+﻿@model CRF_TRACKER.Models.FailedQAModalViewModel
+
+<div class="modal-header">
+    <h5 class="modal-title">Re‑Assign QA for CRF @Model.CRF_ID (Module @Model.Module_Id)</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <strong>QA Result:</strong> @Model.QA_Result
+            </div>
+            <div class="col-md-6">
+                <strong>Bugs:</strong> @Model.QA_Bug_result
+            </div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <strong>Assigned To:</strong> @Model.QA_Assign_To
+            </div>
+            <div class="col-md-6">
+                <strong>Assigned By:</strong> @Model.QA_Assigned_By
+            </div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <strong>Assigned Date:</strong> @Model.QA_Assigned_Date.ToString("dd-MMM-yyyy")
+            </div>
+            <div class="col-md-6">
+                <strong>QA Start Date:</strong> @Model.QA_StartDate.ToString("dd-MMM-yyyy")
+            </div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <strong>QA End Date:</strong> @Model.QA_EndDate.ToString("dd-MMM-yyyy")
+            </div>
+            <div class="col-md-6">
+                <strong>Dev Testing Start:</strong> @Model.Dev_QAStart.ToString("dd-MMM-yyyy")
+            </div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <strong>Dev Testing Complete:</strong> @Model.Dev_QACompl.ToString("dd-MMM-yyyy")
+            </div>
+            <div class="col-md-6">
+                <strong>Status:</strong> @Model.QA_Status
+            </div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-12">
+                <strong>QA Description:</strong><br />
+                <span>@Model.QA_Description</span>
+            </div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-12">
+                <strong>QA Remarks:</strong><br />
+                <span>@Model.QA_Remarks</span>
+            </div>
+        </div>
+
+        @*<div class="row mb-2">
+                <div class="col-md-12">
+                    <strong>QA Completion Description:</strong><br />
+                    <span>@Model.QA_Completion_Description</span>
+                </div>
+            </div>*@
+
+        <hr />
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <strong>Test Summary</strong>
+                <table class="table table-bordered mt-2">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Test Case</th>
+                            <th style="width: 30%;">Expected Result</th>
+                            <th style="width: 30%;">Actual Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>@Model.TEST_CASE</td>
+                            <td>@Model.EXPECTED_RESULT</td>
+                            <td>@Model.QA_Completion_Description</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="developerSelect" class="form-label fw-bold">Re‑Assign To</label>
+            <select id="developerSelect" class="form-select" aria-label="Select Developer">
+                <option value="" selected disabled>Select Developer</option>
+                @foreach (var dev in Model.DeveloperList ?? new List<CRF_TRACKER.Models.SelectBrsTitle>())
+                {
+                    <option value="@dev.Value">@dev.Text</option>
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    <button id="confirmReassignBtn" class="btn btn-primary"
+            data-module="@Model.Module_Id" data-crf="@Model.CRF_ID" disabled>
+        Confirm Re‑Assign
+    </button>
+</div>
+
+<script>
+    // Enable Confirm button only when a developer is selected
+    document.getElementById('developerSelect').addEventListener('change', function () {
+        document.getElementById('confirmReassignBtn').disabled = this.value === "";
+    });
+</script>
+
+<script>
+    const devSelect = document.getElementById('developerSelect');
+    const confirmBtn = document.getElementById('confirmReassignBtn');
+
+    // Enable / Disable button
+    devSelect.addEventListener('change', function () {
+        confirmBtn.disabled = this.value === "";
+    });
+
+    // Handle Re-assign
+    confirmBtn.addEventListener('click', function () {
+
+        const payload = {
+            CRF_ID: confirmBtn.getAttribute('data-crf'),
+            Module_Id: confirmBtn.getAttribute('data-module'),
+            NewDeveloperId: devSelect.value
+        };
+
+        if (!payload.NewDeveloperId) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Developer Required',
+                text: 'Please select a developer before re-assigning.'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Confirm Re-Assign?',
+            text: 'Are you sure you want to re-assign this QA task?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Re-Assign',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+
+            // UI feedback
+            confirmBtn.disabled = true;
+            confirmBtn.innerText = "Processing...";
+
+            $.ajax({
+                url: '@Url.Action("ReassignQA", "Techlead")',
+                type: 'POST',
+                data: payload,
+                success: function (response) {
+
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Re-Assigned!',
+                            text: 'QA has been re-assigned successfully.',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Re-Assign Failed',
+                            text: response.message || 'Unable to re-assign QA.'
+                        });
+
+                        confirmBtn.disabled = false;
+                        confirmBtn.innerText = "Confirm Re-Assign";
+                    }
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Server Error',
+                        text: 'Something went wrong. Please try again.'
+                    });
+
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerText = "Confirm Re-Assign";
+                }
+            });
+        });
+    });
+</script>
+

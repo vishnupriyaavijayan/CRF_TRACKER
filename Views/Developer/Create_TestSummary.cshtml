@@ -1,0 +1,565 @@
+﻿@model CRF_TRACKER.Models.QADetailDto
+
+@{
+    ViewBag.Title = "Create_TestSummary";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+
+    /*modal*/
+
+    .switch-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 34px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="red" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+            background-image: url('data:image/svg+xml;utf8,<svg fill="green" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>');
+        }
+
+    .custom-switch-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 130px;
+        height: 40px;
+    }
+
+        .custom-switch-wrapper input {
+            display: none;
+        }
+
+    .custom-switch {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background-color: #dc3545; /* Fail red */
+        border-radius: 40px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+        .custom-switch .switch-label {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50%;
+            text-align: center;
+            color: #fff;
+            font-weight: 600;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+    .pass-label {
+        left: 0;
+    }
+
+    .fail-label {
+        right: 0;
+    }
+
+    .switch-slider {
+        position: absolute;
+        height: 90%;
+        width: 50%;
+        top: 5%;
+        left: 2%;
+        background-color: white;
+        border-radius: 40px;
+        transition: left 0.3s ease;
+        z-index: 1;
+    }
+
+    input:checked + .custom-switch .switch-slider {
+        left: 48%;
+    }
+
+    input:checked + .custom-switch {
+        background-color: #28a745; /* Pass green */
+    }
+
+    .form-check-input.custom-switch-lg {
+        width: 3rem;
+        height: 1.5rem;
+    }
+
+        .form-check-input.custom-switch-lg:checked {
+            background-color: #3D74B6;
+        }
+
+
+    /* Make switches bigger */
+    .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        cursor: pointer;
+    }
+
+    /* Prerequisite switches default (blue ON, gray OFF) */
+    .prerequisite-switch:checked {
+        background-color: #28a745 !important; /* green */
+        border-color: #28a745 !important;
+    }
+
+    .prerequisite-switch {
+        background-color: #dc3545 !important; /* red */
+        border-color: #dc3545 !important;
+    }
+
+    /* QA Result custom colors */
+    .result-switch:checked {
+        background-color: #28a745 !important; /* green for Pass */
+        border-color: #28a745 !important;
+    }
+
+    .result-switch {
+        background-color: #dc3545 !important; /* red for Fail */
+        border-color: #dc3545 !important;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card shadow-sm p-4">
+        <h2 class="mb-4 text-primary">📝 Create QA Test Summary</h2>
+
+        <!-- QA Info -->
+        <div class="card border mb-4 p-3 bg-light">
+            <div class="row mb-2">
+                <div class="col-md-4"><label class="fw-bold">Module ID:</label><div class="form-control-plaintext text-dark">@Model.Module_Id</div></div>
+                <div class="col-md-4"><label class="fw-bold">CRF ID:</label><div class="form-control-plaintext text-dark">@Model.CRF_ID</div></div>
+                <div class="col-md-4"><label class="fw-bold">Test Start:</label><div class="form-control-plaintext text-dark">@Model.Dev_QAStart</div></div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-4"><label class="fw-bold">Test Assigned :</label><div class="form-control-plaintext text-dark">@Model.QA_Assigned_Date</div></div>
+                <div class="col-md-4"><label class="fw-bold">Assigned By:</label><div class="form-control-plaintext text-dark">@Model.QA_Assigned_By</div></div>
+                <div class="col-md-4"><label class="fw-bold">Tester:</label><div class="form-control-plaintext text-dark">@Model.QA_Assign_To</div></div>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("Test_Information", "Developer", FormMethod.Post, new { id = "qaTestForm" }))
+        {
+            @Html.HiddenFor(m => m.Module_Id)
+            @Html.HiddenFor(m => m.CRF_ID)
+
+            <!-- 🖥️ Test Information -->
+            <div class="card p-3 mb-4 shadow-sm">
+                <h5 class="text-primary fw-bold">🖥️ Test Information</h5>
+                <div class="mb-3">
+                    <label class="form-label d-block">Test Scope</label>
+                    <div class="d-flex flex-wrap gap-4">
+                        <div><input class="form-check-input me-1" type="checkbox" name="TestScope" value="Unit" /> Unit</div>
+                        <div><input class="form-check-input me-1" type="checkbox" name="TestScope" value="Functionality" /> Functionality</div>
+                        <div><input class="form-check-input me-1" type="checkbox" name="TestScope" value="Integration" /> Integration</div>
+                        <div><input class="form-check-input me-1" type="checkbox" name="TestScope" value="System" /> System</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Test Environment</label>
+                    @Html.TextAreaFor(m => m.TestEnvironment, new { @class = "form-control", rows = "3", required = "required" })
+                </div>
+
+                <div class="row mb-3">
+                    <label class="form-label fw-bold">Test Result</label>
+                    <div class="col-md-3"><label>Total</label>@Html.TextBoxFor(m => m.Total, new { @class = "form-control", required = "required" })</div>
+                    <div class="col-md-3"><label>Pass</label>@Html.TextBoxFor(m => m.Pass, new { @class = "form-control", required = "required" })</div>
+                    <div class="col-md-3"><label>Fail</label>@Html.TextBoxFor(m => m.Fail, new { @class = "form-control", required = "required" })</div>
+                    <div class="col-md-3"><label>Not Executed</label>@Html.TextBoxFor(m => m.NotExecuted, new { @class = "form-control", required = "required" })</div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Iteration</label>
+                    @Html.TextBoxFor(m => m.Iteration, new { @class = "form-control", required = "required" })
+                </div>
+            </div>
+
+            <!-- ✅ Prerequisites -->
+            <div class="card mb-4 p-3 shadow-sm">
+                <h5 class="text-primary fw-bold">✅ Prerequisites</h5>
+                @{
+                    var prerequisites = new Dictionary<int, string>
+                        {
+            { 1, "Access to Test Environment" },
+            { 2, "Access to Database" },
+            { 3, "Test Data Prepared" },
+            { 4, "Requirements & Scope Reviewed" },
+            { 5, "Table Details & Entries Verified" },
+            { 6, "Calculations Verified" }
+        };
+                    int serial = 1;
+                }
+
+                @foreach (var item in prerequisites)
+                {
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-8">
+                            <label><strong>@serial.</strong> @item.Value</label>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-center">
+                            <span class="me-2 text-dark fw-bold">No</span>
+                            <div class="form-check form-switch">
+                                <input type="checkbox" class="form-check-input"
+                                       name="PrerequisiteStatus_@item.Key" value="1" />
+                            </div>
+                            <span class="ms-2 text-dark fw-bold">Yes</span>
+                        </div>
+                    </div>
+                    serial++;
+                }
+            </div>
+
+            <!-- 📋 Checklist Coverage -->
+            <div class="card mb-4 p-3 shadow-sm">
+                <h5 class="fw-bold text-danger">📋 Checklist Coverage</h5>
+                <table class="table table-bordered mt-3">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Checklist Area</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var checklistItems = new[] {
+                                "Valid login, invalid login, logout, password reset, session timeout",
+                                "Buttons, links, input validation, mandatory fields, drop-downs, tooltips",
+                                "Submit forms, error messages, DB save, file uploads, confirmations",
+                                "Create, read, update, delete, calculations, exports, notifications",
+                                "Menu links, back/forward buttons, dashboard, breadcrumbs",
+                                "Role-based access, restricted pages, unauthorized actions",
+                                "Valid formats, special chars, SQL injection, duplicates, persistence",
+                                "System errors, 404s, no crashes",
+                                "Page load times, submit times, large data handling",
+                                "Supported browsers, basic mobile/tablet checks"
+                            };
+
+                            var checklistTitles = new[] {
+                                "Login & Authentication", "UI Functionality", "Forms & Data Processing",
+                                "Core Application Features", "Navigation", "Permissions & Access",
+                                "Data Validation", "Error Handling", "Performance", "Cross-Browser/Device"
+                            };
+
+                            for (int i = 0; i < checklistItems.Length; i++)
+                            {
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <td>@checklistTitles[i]</td>
+                                    <td>@checklistItems[i]</td>
+                                    <td><textarea name="Checklist_Status_@(i + 1)" class="form-control" rows="2"></textarea></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 🧪 Test Case Details -->
+            <div class="card mb-4 p-3 shadow-sm">
+                <h5 class="fw-bold text-secondary">💻 Test Case Details</h5>
+                <table class="table table-bordered mt-3">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Test Case</th>
+                            <th>Expected Result</th>
+                            <th>Actual Result</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var distinctTestCases = Model.TestCases
+                                .GroupBy(tc => new { tc.TestCase, tc.ExpectedResult })
+                                .Select(g => g.First())
+                                .ToList();
+
+                            for (int i = 0; i < distinctTestCases.Count; i++)
+                            {
+                                var tc = distinctTestCases[i];
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <td>
+                                        @tc.TestCase
+                                        <input type="hidden" name="TestCases[@i].TestCase" value="@tc.TestCase" />
+                                    </td>
+                                    <td>
+                                        @tc.ExpectedResult
+                                        <input type="hidden" name="TestCases[@i].ExpectedResult" value="@tc.ExpectedResult" />
+                                    </td>
+                                    <td><textarea name="TestCases[@i].ActualResult" class="form-control" rows="2" required></textarea></td>
+                                    <td>
+                                        <select name="TestCases[@i].TestCaseResult" class="form-control" required>
+                                            <option value="">-- Select --</option>
+                                            <option value="PASS">PASS</option>
+                                            <option value="FAIL">FAIL</option>
+                                            <option value="NOT-EXECUTED">NOT EXECUTED</option>
+                                            <option value="SUSPENDED">SUSPENDED</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- QA Completion + QA Result in one row -->
+            <div class="row mb-3">
+                <!-- QA Completion -->
+                <div class="col-md-8">
+                    <label class="fw-bold">QA Completion Description</label>
+                    <textarea class="form-control" name="QA_Completion_Description" rows="6" required></textarea>
+                </div>
+
+                <!-- QA Result Switch -->
+                <div class="col-md-4 d-flex flex-column justify-content-between">
+                    <div class="mb-2">
+                        <label class="fw-bold">QA Result</label>
+                        <input type="hidden" id="QA_Result" name="QA_Result" value="Pass" />
+
+                        <div class="d-flex align-items-center mt-2">
+                            <span class="me-2 text-dark fw-bold">Fail</span>
+                            <div class="form-check form-switch">
+                                <input type="checkbox" id="qaSwitch" class="form-check-input" checked />
+                            </div>
+                            <span class="ms-2 text-dark fw-bold">Pass</span>
+                        </div>
+                    </div>
+
+                    <!-- Bugs (show if Fail) -->
+                    <div class="mb-3" id="bugTextareaContainer" style="display:none;">
+                        <label class="fw-bold">Test Bugs (if any)</label>
+                        <textarea class="form-control" name="QA_Bug_result" rows="4"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-success px-4">Submit</button>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $(function () {
+        $("#qaTestForm").on("submit", function (e) {
+            e.preventDefault();
+
+            let form = $(this);
+            let errors = [];
+
+            // validate required fields
+            form.find("[required]").each(function () {
+                if (!$(this).val().trim()) {
+                    errors.push($(this).attr("name") + " is required");
+                }
+            });
+
+            if (errors.length > 0) {
+                Swal.fire("Validation Errors", errors.join("<br/>"), "error");
+                return;
+            }
+
+            Swal.fire({
+                title: "Confirm Submission",
+                text: "Submit QA Test Summary?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Submit"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post(form.attr("action"), form.serialize(), function (response) {
+                        if (response.success) {
+                            Swal.fire("Success", response.message, "success").then(() => {
+                                window.location.href = '@Url.Action("DeveloperStartedQA", "Developer")';
+                            });
+                        } else {
+                            Swal.fire("Error", response.message, "error");
+                        }
+                    });
+                }
+            });
+        });
+
+        // toggle bug section + QA_Result hidden value
+        $("#qaSwitch").on("change", function () {
+            let isPass = $(this).is(":checked");
+            $("#QA_Result").val(isPass ? "Pass" : "Fail");
+            $("#bugTextareaContainer").toggle(!isPass);
+        });
+    });
+</script>
+
+
+
+@*@section Scripts {
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script>
+        $(document).ready(function () {
+
+            $('#btnSubmit').on('click', function (e) {
+        e.preventDefault();
+
+        let missingFields = [];
+
+        if (!$('input[name="Total"]').val()) missingFields.push("Total");
+        if (!$('input[name="Pass"]').val()) missingFields.push("Pass");
+        if (!$('input[name="Fail"]').val()) missingFields.push("Fail");
+        if (!$('input[name="NotExecuted"]').val()) missingFields.push("Not Executed");
+        if (!$('input[name="Iteration"]').val()) missingFields.push("Iteration");
+        if (!$('textarea[name="TestEnvironment"]').val()) missingFields.push("Test Environment");
+        //if (!$('textarea[name="ActualResult"]').val()) missingFields.push("Actual Result");
+        if (!$('textarea[name="QA_Completion_Description"]').val()) missingFields.push("QA Completion Description");
+
+        // ✅ Check at least one Checklist status is filled
+        let checklistFilled = false;
+        for (let i = 1; i <= 10; i++) {
+            if ($(`textarea[name="Checklist_Status_${i}"]`).val().trim()) {
+                checklistFilled = true;
+                break;
+            }
+        }
+        if (!checklistFilled) missingFields.push("At least one Checklist Status");
+
+        // ✅ Check all Actual Result fields in Test Cases
+        let actualResultMissing = false;
+        $('textarea[name^="TestCases"]').each(function () {
+            if ($(this).val().trim() === '') {
+                actualResultMissing = true;
+                return false; // exit loop early
+            }
+        });
+
+        if (actualResultMissing) missingFields.push("All Test Case Actual Results");
+
+        if (missingFields.length > 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Please fill the following fields:',
+                html: '<ul style="text-align: left;">' + missingFields.map(f => `<li>${f}</li>`).join('') + '</ul>',
+                confirmButtonColor: '#3085d6'
+            });
+        } else {
+            Swal.fire({
+                title: 'Confirm Submission',
+                text: 'Do you want to submit the test summary and mark CRF as QA completed?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Submit',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#198754',
+                cancelButtonColor: '#d33'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("Test_Information", "Developer")',
+                        method: 'POST',
+                        data: $('form').serialize(),
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success!',
+                                    text: response.message,
+                                    confirmButtonColor: '#28a745'
+                                }).then(() => {
+                                    window.location.href = '@Url.Action("DeveloperStartedQA", "Developer")';
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: response.message || 'An error occurred.'
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Something went wrong during submission.'
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    });
+            // QA Result Switch behavior
+            const qaSwitch = document.getElementById("qaSwitch");
+            const bugContainer = document.getElementById("bugTextareaContainer");
+
+            function toggleBugSection(isPass) {
+                bugContainer.style.display = isPass ? "none" : "block";
+            }
+
+            // Set default (Pass)
+            toggleBugSection(qaSwitch.checked);
+
+            // Toggle on change
+            qaSwitch.addEventListener("change", function () {
+                document.getElementById("QA_Result").value = this.checked ? "Pass" : "Fail";
+                toggleBugSection(this.checked);
+            });
+        });
+        </script>
+    }*@
+
+
+
+

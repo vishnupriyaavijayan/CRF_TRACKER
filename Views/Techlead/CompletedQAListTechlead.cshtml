@@ -1,0 +1,329 @@
+﻿@model List<CRF_TRACKER.Models.QADetailDto>
+@{
+    ViewBag.Title = "CompletedQAListTechlead";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+<style>
+    /* Existing Styles Preserved */
+    .arrow-badge {
+        position: relative;
+        background-color: #16610E;
+        color: #000;
+        padding: 15px 35px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+        clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    }
+
+    .soft-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 14px;
+        color: #333;
+    }
+
+        .soft-table thead tr {
+            background-color: #e6f0fb;
+        }
+
+        .soft-table thead th {
+            font-weight: 700;
+            color: #3178c6;
+            padding: 12px 20px;
+            text-align: left;
+            border-bottom: none;
+        }
+
+        .soft-table tbody tr {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgb(0 0 0 / 0.06);
+            transition: background-color 0.3s;
+            display: table-row;
+        }
+
+            .soft-table tbody tr:hover {
+                background-color: #f0f7ff;
+            }
+
+        .soft-table tbody td {
+            padding: 14px 20px;
+            vertical-align: middle;
+            border: none;
+            max-width: 180px;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 22px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: white;
+        border-radius: 20px;
+        text-align: center;
+        min-width: 85px;
+        margin-right: 10px;
+    }
+
+    .status-pass {
+        background-color: #28a745;
+    }
+
+    .status-fail {
+        background-color: #dc3545;
+    }
+
+    .status-open {
+        background-color: #f0ad4e;
+        color: #000;
+    }
+</style>
+<h2>completed QA task</h2>
+
+@{
+    var groupedTasks = Model
+        .Where(x => Convert.ToInt32(x.QA_Status) == 3)
+        .GroupBy(x => new { x.Module_Id, x.Module_Name })
+        .ToList();
+}
+
+@if (groupedTasks.Any())
+{
+    foreach (var group in groupedTasks)
+    {
+        var moduleId = group.Key.Module_Id;
+        var moduleName = group.Key.Module_Name;
+        var crfs = group.ToList();
+        var collapseId = "collapse-" + moduleId.ToString().Replace(" ", "-");
+
+        <div class="card shadow-sm border-success mb-4">
+            <div class="card-header text-dark d-flex justify-content-between align-items-center" style="cursor:pointer;"
+                 data-bs-toggle="collapse" data-bs-target="#@collapseId">
+                <h5 class="mb-0">Module Name: @moduleName</h5>
+                <button class="btn btn-light btn-sm" type="button"><i class="fa fa-chevron-down"></i></button>
+            </div>
+
+            <div id="@collapseId" class="collapse show">
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="soft-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>CRF TITLE</th>
+                                    <th>Assigned Date</th>
+                                    <th>QA Start</th>
+                                    <th>QA End</th>
+                                    <th>Testing Start</th>
+                                    <th>Testing Completed</th>
+                                    <th>Completed By</th>
+                                    <th>QA Result</th>
+                                    <th>Actions</th>
+                                    <th>Re-Assign</th>
+                                    <th>Rework</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var distinctCrfs = group.GroupBy(x => x.CRF_ID).Select(g => g.First()).ToList();
+                                }
+                                @for (int i = 0; i < distinctCrfs.Count; i++)
+                                {
+                                    var item = distinctCrfs[i];
+                                    var result = item.QA_Result?.Trim().ToUpper();
+                                    string badgeClass = result == "PASS" ? "status-badge status-pass" :
+                                                        result == "FAIL" ? "status-badge status-fail" : "status-badge status-open";
+                                    string displayText = string.IsNullOrEmpty(result) ? "N/A" : result;
+
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td>@item.CRF_Name</td>
+                                        <td>@item.QA_Assigned_Date.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.QA_StartDate.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.QA_EndDate.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.Dev_QAStart.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.Dev_QACompl.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.QA_Assign_To</td>
+                                        <td><span class="@badgeClass">@displayText</span></td>
+                                        <td>
+                                            <button class="btn btn-outline-primary btn-sm view-test-summary-btn" data-moduleid="@item.Module_Id" data-crfid="@item.CRF_ID">
+                                                <i class="fa fa-eye"></i> View
+                                            </button>
+                                        </td>
+                                        <td>
+                                            @if (result == "FAIL")
+                                            {
+                                                <button class="btn btn-outline-danger btn-sm reassign-crf-btn" data-moduleid="@item.Module_Id" data-crfid="@item.CRF_ID">
+                                                    <i class="fa fa-undo"></i> Re-Assign
+                                                </button>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (result == "FAIL")
+                                            {
+                                                <button class="btn btn-outline-warning btn-sm rework-crf-btn" data-moduleid="@item.Module_Id" data-crfid="@item.CRF_ID">
+                                                    <i class="fa-solid fa-arrows-rotate"></i> Rework
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <form method="post" action="@Url.Action("Mark_QAVerified", "Techlead")" class="qa-complete-form mt-3">
+                        @for (int i = 0; i < crfs.Count; i++)
+                        {
+                            <input type="hidden" name="qaDetails[@i].CRF_ID" value="@crfs[i].CRF_ID" />
+                        }
+                        <input type="hidden" name="moduleId" value="@moduleId" />
+                        <div class="d-flex flex-wrap align-items-start gap-3 mt-2">
+                            <div class="flex-grow-1">
+                                <label class="form-label fw-bold">Remarks</label>
+                                <textarea name="remarks" class="form-control remarks-field" rows="2" placeholder="Enter remarks here..." required></textarea>
+                            </div>
+                            <div class="align-self-end">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa-solid fa-check"></i><span class="ms-2">QA Verified</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 50vh;">
+        <img src="https://assets-v2.lottiefiles.com/a/8f195bf4-1179-11ee-88da-277f023b0f0c/z4c7jIndmE.gif" style="max-width: 900px; height:400px;">
+    </div>
+}
+
+<div class="modal fade" id="reassignModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"></div></div></div>
+<div class="modal fade" id="testSummaryModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Test Summary</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="testSummaryContent"></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-primary" id="downloadPdfBtn">Download PDF</button></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // 1. Verification Logic with Scoped Fail Check
+    $(document).on('submit', '.qa-complete-form', function (e) {
+        e.preventDefault();
+        var form = this;
+
+        // Verify only the table inside the same card body
+        var cardBody = $(form).closest('.card-body');
+        if (cardBody.find('.status-fail').length > 0) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Verification Denied',
+                text: 'QA Verification is not possible for failed QA. Please Re-Assign or send for Rework.'
+            });
+            return;
+        }
+
+        var moduleId = $(form).find("input[name='moduleId']").val();
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you want to verify QA completed for <strong>Module ID: ${moduleId}</strong>?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#16610E',
+            confirmButtonText: 'Yes, mark as verified!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: form.action,
+                    type: 'POST',
+                    data: $(form).serialize(),
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire('Success', res.message, 'success').then(() => location.reload());
+                        } else {
+                            Swal.fire('QA Incomplete', res.message, 'warning');
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Error', 'Communication error during verification.', 'error');
+                    }
+                });
+            }
+        });
+    });
+
+    // 2. Rework Logic (Ensuring correct parameter passing)
+    $(document).on('click', '.rework-crf-btn', function() {
+        var moduleId = $(this).data('moduleid');
+        var crfId = $(this).data('crfid');
+
+        Swal.fire({
+            title: 'Send for Rework?',
+            text: "This will send the task back to the developer to fix the failed items.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#f0ad4e',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, send for Rework'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Using AJAX explicitly for better error catching
+                $.ajax({
+                    url: '@Url.Action("ReworkCRF", "Techlead")',
+                    type: 'POST',
+                    data: { moduleId: moduleId, crfId: crfId },
+                    success: function(res) {
+                        if (res.success) {
+                            Swal.fire('Success', res.message, 'success').then(() => location.reload());
+                        } else {
+                            Swal.fire('Error', res.message, 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Rework Error: ", error);
+                        Swal.fire('Error', 'Could not communicate with the server.', 'error');
+                    }
+                });
+            }
+        });
+    });
+
+    // 3. Re-assign Logic
+    $(document).on('click', '.reassign-crf-btn', function () {
+        var moduleId = $(this).data('moduleid');
+        var crfId = $(this).data('crfid');
+        $.get('@Url.Action("FailedQADetailsModal", "Techlead")', { moduleId: moduleId, crfId: crfId }).done(html => {
+            $('#reassignModal .modal-content').html(html);
+            $('#reassignModal').modal('show');
+        });
+    });
+
+    // 4. View Test Summary Modal
+    $(document).on("click", ".view-test-summary-btn", function () {
+        var mId = $(this).data("moduleid");
+        var cId = $(this).data("crfid");
+        $.get('@Url.Action("View_TestSummDev", "Techlead")', { moduleId: mId, crfId: cId })
+     .done(res => {
+         $("#testSummaryContent").html(res);
+         $("#testSummaryModal").modal("show");
+     });
+
+    });
+</script>

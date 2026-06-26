@@ -1,0 +1,149 @@
+﻿
+@{
+    ViewBag.Title = "WorkStatus_CTO";
+    Layout = "~/Views/Shared/CTO_LayoutPage.cshtml";
+}
+
+<style>
+    .work-card {
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 20px;
+        background-color: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .flex-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .form-control {
+        min-width: 220px;
+    }
+
+    .no-margin {
+        margin: 0 !important;
+    }
+</style>
+
+<div class="container-fluid no-margin">
+    <div class="work-card">
+
+        <div class="flex-container">
+            <!-- Select Employee -->
+            <div>
+                @*<label for="employeeSelect">Select Employee</label>*@
+                <select class="form-select form-select-sm" id="employeeSelect" name="employee" required>
+                    <option value="">--- Select Employee ---</option>
+                    @foreach (var dev in ViewBag.DeveloperList as List<CRF_TRACKER.Models.SelectBrsTitle>)
+                    {
+                        <option value="@dev.Value">@dev.Text</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Search by Date -->
+            @*<div>
+                    <label for="searchDate">Select Date</label>
+                    <input type="date" id="searchDate" class="form-control" />
+                </div>*@
+        </div>
+    </div>
+</div>
+
+<div id="workListContainer" class="mt-4"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+<script>
+    $('#employeeSelect').on('change', function () {
+        var empId = $(this).val();
+        var date = $('#searchDate').val();
+
+        if (empId) {
+            $.ajax({
+                url: '@Url.Action("GetDeveloperWork", "CTO")',
+                method: 'GET',
+                data: {
+                    empId: empId,
+                    date: date
+                },
+                success: function (html) {
+                    $('#developerWorkContainer').html(html);
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error fetching developer data:', error);
+                }
+            });
+        } else {
+            $('#developerWorkContainer').html('');
+        }
+    });
+</script>
+
+
+@*<script>
+        document.getElementById("employeeSelect").addEventListener("change", function () {
+            const empId = this.value;
+            const date = document.getElementById("searchDate").value;
+
+            if (empId) {
+                fetch(`~/CTO/GetDeveloperWork?empId=${empId}&date=${date}`, {
+                    method: 'GET'
+                })
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById("developerWorkContainer").innerHTML = html;
+                    })
+                    .catch(error => console.error('Error fetching developer data:', error));
+            } else {
+                document.getElementById("developerWorkContainer").innerHTML = "";
+            }
+        });
+    </script>*@
+
+@*<script>
+        document.getElementById("employeeSelect").addEventListener("change", function () {
+            const empId = this.value;
+
+            if (empId) {
+                fetch(`/CTO/GetDailyWorkList?empId=${empId}`, {
+                    method: 'GET'
+                })
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById("workListContainer").innerHTML = html;
+                    })
+                    .catch(error => console.error('Error fetching data:', error));
+            } else {
+                document.getElementById("workListContainer").innerHTML = "";
+            }
+        });
+    </script>*@
+
+<script>
+    $('#employeeSelect').on('change', function () {
+        var empId = $(this).val();
+
+        if (empId) {
+            $.ajax({
+                url: '@Url.Action("GetDailyWorkList", "CTO")',
+                method: 'GET',
+                data: { empId: empId },
+                success: function (html) {
+                    $('#workListContainer').html(html);
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error fetching data:', error);
+                }
+            });
+        } else {
+            $('#workListContainer').html('');
+        }
+    });
+</script>
+

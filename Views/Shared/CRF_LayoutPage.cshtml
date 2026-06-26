@@ -1,0 +1,302 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>CRF Tracker</title>
+    <!-- base:css -->
+    <link href="~/Scripts/Template/vendors/mdi/css/materialdesignicons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/Scripts/Template/vendors/feather/feather.css">
+    <link rel="stylesheet" href="~/Scripts/Template/vendors/base/vendor.bundle.base.css">
+    <!-- endinject -->
+    <!-- plugin css for this page -->
+    <link rel="stylesheet" href="~/Scripts/Template/vendors/flag-icon-css/css/flag-icon.min.css" />
+    <link rel="stylesheet" href="~/Scripts/Template/vendors/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="~/Scripts/Template/vendors/jquery-bar-rating/fontawesome-stars-o.css">
+    <link rel="stylesheet" href="~/Scripts/Template/vendors/jquery-bar-rating/fontawesome-stars.css">
+    <!-- End plugin css for this page -->
+    <!-- inject:css -->
+    <link rel="stylesheet" href="~/Scripts/Template/css/style.css">
+    <!-- endinject -->
+    <link rel="shortcut icon" href="~/Scripts/Template/images/favicon.png" />
+</head>
+<body>
+    <div class="container-scroller">
+        <!-- partial:partials/_navbar.html -->
+        <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+            <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
+                <a class="navbar-brand brand-logo" href="index.html"><h4 style="font-family: 'Pacifico', cursive; font-size: 40px; color: #fff; ">CRF</h4></a>
+                <a class="navbar-brand brand-logo-mini" href="index.html"><img src="~/Scripts/Template/images/logo-mini.svg" alt="logo" /></a>
+            </div>
+            <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
+                <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+                    <span class="icon-menu"></span>
+                </button>
+                <ul class="navbar-nav mr-lg-2">
+                    <li class="nav-item nav-search d-none d-lg-block">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" id="search">
+                                    <i class="icon-search"></i>
+                                </span>
+                            </div>
+                            <input type="text" class="form-control" placeholder="Search Projects.." aria-label="search" aria-describedby="search">
+                        </div>
+                    </li>
+                </ul>
+                <ul class="navbar-nav navbar-nav-right">
+                    <li class="nav-item dropdown d-lg-flex d-none">
+                        <button type="button" class="btn btn-info font-weight-bold">+ Create New</button>
+                    </li>
+                    <li class="nav-item dropdown d-flex">
+                        <a class="nav-link count-indicator dropdown-toggle d-flex justify-content-center align-items-center" id="messageDropdown" href="#" data-toggle="dropdown">
+                            <i class="icon-air-play mx-0"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="messageDropdown">
+                            <p class="mb-0 font-weight-normal float-left dropdown-header">Messages</p>
+                            <a class="dropdown-item preview-item">
+                                <div class="preview-thumbnail">
+                                    <img src="~/Scripts/Template/images/faces/face4.jpg" alt="image" class="profile-pic">
+                                </div>
+                                <div class="preview-item-content flex-grow">
+                                    <h6 class="preview-subject ellipsis font-weight-normal">
+                                        David Grey
+                                    </h6>
+                                    <p class="font-weight-light small-text text-muted mb-0">
+                                        The meeting is cancelled
+                                    </p>
+                                </div>
+                            </a>
+                            <a class="dropdown-item preview-item">
+                                <div class="preview-thumbnail">
+                                    <img src="~/Scripts/Template/images/faces/face2.jpg" alt="image" class="profile-pic">
+                                </div>
+                                <div class="preview-item-content flex-grow">
+                                    <h6 class="preview-subject ellipsis font-weight-normal">
+                                        Tim Cook
+                                    </h6>
+                                    <p class="font-weight-light small-text text-muted mb-0">
+                                        New product launch
+                                    </p>
+                                </div>
+                            </a>
+                            <a class="dropdown-item preview-item">
+                                <div class="preview-thumbnail">
+                                    <img src="~/Scripts/Template/images/faces/face3.jpg" alt="image" class="profile-pic">
+                                </div>
+                                <div class="preview-item-content flex-grow">
+                                    <h6 class="preview-subject ellipsis font-weight-normal">
+                                        Johnson
+                                    </h6>
+                                    <p class="font-weight-light small-text text-muted mb-0">
+                                        Upcoming board meeting
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
+                    </li>
+                    <li>
+                        @*date and time*@
+                        <div id="currentDateTime" class="text-muted fs-6 mt-3"></div>
+                    </li>
+                    <li class="nav-item dropdown d-flex mr-4 ">
+
+                        <a class="nav-link count-indicator dropdown-toggle d-flex align-items-center justify-content-center" id="notificationDropdown" href="#" data-toggle="dropdown">
+                            <i class="icon-cog"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="notificationDropdown">
+                            <p class="mb-0 font-weight-normal float-left dropdown-header">Settings</p>
+                            <a class="dropdown-item preview-item" href="@Url.Action("Settings", "Settings")">
+                                <i class="icon-head"></i> Settings
+                            </a>
+                            <a class="dropdown-item preview-item" href="@Url.Action("Logout", "Login")">
+                                <i class="icon-inbox"></i> Logout
+                            </a>
+                        </div>
+                    </li>
+                    @*<li class="nav-item dropdown mr-4 d-lg-flex d-none">
+                            <a class="nav-link count-indicatord-flex align-item s-center justify-content-center" href="#">
+                                <i class="icon-grid"></i>
+                            </a>
+                        </li>*@
+                </ul>
+                <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+                    <span class="icon-menu"></span>
+                </button>
+            </div>
+        </nav>
+        <!-- partial -->
+        <div class="container-fluid page-body-wrapper">
+            <!-- partial:partials/_sidebar.html -->
+            <nav class="sidebar sidebar-offcanvas" id="sidebar">
+                <div class="user-profile">
+                    <div class="user-image">
+                        <img src="https://i.pinimg.com/474x/b0/83/31/b0833156962d005d1ccbee648cba509b.jpg">
+                    </div>
+                    <div class="user-name">
+                        @Session["username"]
+                    </div>
+                    <div class="user-designation">
+                        @Session["Post"]
+                    </div>
+                </div>
+                <ul class="nav">
+                    @*<li class="nav-item">
+                            <a href="@Url.Action("CR_Dashboard","CR_Officer")">
+                                <i class="icon-command menu-icon"></i>
+                                <span class="menu-title">Dashboard</span>
+                            </a>
+                        </li>*@
+                    @*<li class="nav-item">
+                            <a href="@Url.Action("BrsCreation","Client")" class="nav-link" data-toggle="collapse" aria-expanded="false" aria-controls="ui-basic">
+                                <i class="icon-box menu-icon"></i>
+                                <span class="menu-title">Create BRSz</span>
+                            </a>
+                        </li>*@
+
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+                            <i class="icon-disc menu-icon"></i>
+                            <span class="menu-title">UI Elements</span>
+                            <i class="menu-arrow"></i>
+                        </a>
+                        <div class="collapse" id="ui-basic">
+                            <ul class="nav flex-column sub-menu">
+                                <li class="nav-item"> <a class="nav-link" href="~/Scripts/Template/pages/ui-features/buttons.html">Buttons</a></li>
+                                <li class="nav-item"> <a class="nav-link" href="~/Scripts/Template/pages/ui-features/typography.html">Typography</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/Scripts/Template/pages/forms/basic_elements.html">
+                            <i class="icon-file menu-icon"></i>
+                            <span class="menu-title">Form elements</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("BrsCreation","Client")">
+                            <i class="icon-pie-graph menu-icon"></i>
+                            <span class="menu-title">Creation BRS</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("ClientDashboard","Client")">
+                            <i class="icon-box menu-icon"></i>
+                            <span class="menu-title">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("BH_DashBoard","Businesshead")">
+                            <i class="icon-help menu-icon"></i>
+                            <span class="menu-title">BussinessHead</span>
+                        </a>
+                    </li>
+                    @*<li class="nav-item">
+                        <a class="nav-link" data-toggle="collapse" href="#auth" aria-expanded="false" aria-controls="auth">
+                            <i class="icon-head menu-icon"></i>
+                            <span class="menu-title">User Pages</span>
+                            <i class="menu-arrow"></i>
+                        </a>
+                        <div class="collapse" id="auth">
+                            <ul class="nav flex-column sub-menu">
+                                <li class="nav-item"> <a class="nav-link" href="~/Scripts/Template/pages/samples/login.html"> Login </a></li>
+                                <li class="nav-item"> <a class="nav-link" href="~/Scripts/Template/pages/samples/login-2.html"> Login 2 </a></li>
+                                <li class="nav-item"> <a class="nav-link" href="~/Scripts/Template/pages/samples/register.html"> Register </a></li>
+                                <li class="nav-item"> <a class="nav-link" href="~/Scripts/Template/pages/samples/register-2.html"> Register 2 </a></li>
+                                <li class="nav-item"> <a class="nav-link" href="~/Scripts/Template/pages/samples/lock-screen.html"> Lockscreen </a></li>
+                            </ul>
+                        </div>
+                    </li>*@
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/Scripts/Template/docs/documentation.html">
+                            <i class="icon-book menu-icon"></i>
+                            <span class="menu-title">Documentation</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <!-- partial -->
+            <div class="main-panel">
+                <div class="content-wrapper">
+                    <div class="row">
+                        <div class="col-sm-12 mb-4 mb-xl-0">
+                            <h4 class="font-weight-bold text-dark">Hi, welcome back! @Session["username"]</h4>
+                            @*<p class="font-weight-normal mb-2 text-muted">APRIL 1, 2019</p>*@
+                        </div>
+                    </div>
+                    <div>
+                        @RenderBody()
+                    </div>
+                </div>
+
+
+                <!-- content-wrapper ends -->
+                <!-- partial:partials/_footer.html -->
+                <footer class="footer">
+                    <div class="d-sm-flex justify-content-center justify-content-sm-between">
+                        <span class="text-muted d-block text-center text-sm-left d-sm-inline-block">Copyright © Manappuram Asset Finance Limited</span>
+                        <span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">Developed By : <a href="" target="">Aswathy</a></span>
+                        <div>
+                            Visit us on :
+                            <span>
+                                <a href="https://www.maafin.in/" target="_blank" rel="noopener noreferrer" style="color: #3f9e6f;">
+                                    Manappuram Asset Finance Ltd
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                </footer>
+
+                <!-- partial -->
+            </div>
+            <!-- main-panel ends -->
+        </div>
+        <!-- page-body-wrapper ends -->
+    </div>
+    <!-- container-scroller -->
+    <!-- base:js -->
+    <script src="~/Scripts/Template/vendors/base/vendor.bundle.base.js"></script>
+    <!-- endinject -->
+    <!-- Plugin js for this page-->
+    <!-- End plugin js for this page-->
+    <!-- inject:js -->
+    <script src="~/Scripts/Template/js/off-canvas.js"></script>
+    <script src="~/Scripts/Template/js/hoverable-collapse.js"></script>
+    <script src="~/Scripts/Template/js/template.js"></script>
+    <!-- endinject -->
+    <!-- plugin js for this page -->
+    <script src="~/Scripts/Template/vendors/chart.js/Chart.min.js"></script>
+    <script src="~/Scripts/Template/vendors/jquery-bar-rating/jquery.barrating.min.js"></script>
+    <!-- End plugin js for this page -->
+    <!-- Custom js for this page-->
+    <script src="~/Scripts/Template/js/dashboard.js"></script>
+    <!-- End custom js for this page-->
+</body>
+</html>
+
+<script>
+    function formatDateTime(date) {
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+
+        return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function updateDateTime() {
+        const now = new Date();
+        document.getElementById("currentDateTime").textContent = formatDateTime(now);
+    }
+
+    // Update immediately and then every second
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+</script>
+
+

@@ -1,0 +1,137 @@
+﻿@{
+    ViewBag.Title = "QAVerifiedModules";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+@model List<CRF_TRACKER.Models.QADetailDto>
+
+@{
+    ViewBag.Title = "QA Verified Modules";
+    var groupedModules = Model.GroupBy(m => m.Module_Id).ToList();
+    int count = 1;
+}
+
+<h5>QA Verified Modules</h5>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No QA Verified modules available.</div>
+}
+else
+{
+    foreach (var moduleGroup in groupedModules)
+    {
+        var first = moduleGroup.First();
+        string crfIds = string.Join(", ", moduleGroup.Select(x => x.CRF_ID));
+
+        <div class="card mb-4 border-success">
+            <div class="card-header bg-success text-white">
+                <strong>@(count++). Module ID: @first.Module_Id</strong>
+            </div>
+            <div class="card-body d-flex flex-wrap justify-content-between">
+
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>Module Type:</strong> @first.ModuleType</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>Module Name:</strong> @first.ModuleName</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>Module Title:</strong> @first.Module_Title</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>Submitted By:</strong> @first.SubmittedBy</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>Submitted Date:</strong> @(first.SubmittedDate == DateTime.MinValue ? "N/A" : first.SubmittedDate.ToString("dd-MMM-yyyy"))</p>
+                </div>
+
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>QA Start Date:</strong> @(first.QA_StartDate == DateTime.MinValue ? "N/A" : first.QA_StartDate.ToString("dd-MMM-yyyy"))</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>QA End Date:</strong> @(first.QA_EndDate == DateTime.MinValue ? "N/A" : first.QA_EndDate.ToString("dd-MMM-yyyy"))</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>QA Assigned To:</strong> @first.QA_Assign_To</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>Developer QA Start:</strong> @(first.Dev_QAStart == DateTime.MinValue ? "N/A" : first.Dev_QAStart.ToString("dd-MMM-yyyy"))</p>
+                </div>
+                <div style="flex: 1 1 18%; min-width: 150px; margin-bottom: 10px;">
+                    <p><strong>Developer QA Completed:</strong> @(first.Dev_QACompl == DateTime.MinValue ? "N/A" : first.Dev_QACompl.ToString("dd-MMM-yyyy"))</p>
+                </div>
+
+                <div style="flex: 1 1 100%; margin-top: 10px;">
+                    <p><strong>QA Result:</strong> @first.QA_Result</p>
+                </div>
+
+                <div style="flex: 1 1 100%; margin-top: 10px;">
+                    <p><strong>CRF IDs:</strong> @crfIds</p>
+                </div>
+
+
+                <!-- Button to open Modal -->
+                <div style="flex: 1 1 100%; margin-top: 15px;">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uatModal">
+                        Open UAT Form
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    }
+}
+
+
+<!-- Modal -->
+<div class="modal fade" id="uatModal" tabindex="-1" aria-labelledby="uatModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uatModalLabel">UAT Sending Form</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="uatForm">
+                    <div class="mb-3">
+                        <label for="uat_id" class="form-label">UAT Id</label>
+                        <input type="text" class="form-control" id="uat_id" name="uat_id" required placeholder="Enter UAT Id" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="project_link" class="form-label">Project Link</label>
+                        <input type="text" class="form-control" id="project_link" name="project_link" maxlength="200" required placeholder="Enter Project Link" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="credentials" class="form-label">Credentials</label>
+                        <textarea class="form-control" id="credentials" name="credentials" maxlength="800" required placeholder="Enter Credentials" rows="2"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" maxlength="2000" required placeholder="Enter Description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" onclick="clearUatForm()">UAT Sent</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS Bundle with Popper (if not included already in your layout) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function clearUatForm() {
+        document.getElementById("uatForm").reset();
+        // Close the modal after submit if you want:
+        var uatModal = bootstrap.Modal.getInstance(document.getElementById('uatModal'));
+        uatModal.hide();
+        alert("UAT form cleared and modal closed.");
+    }
+</script>

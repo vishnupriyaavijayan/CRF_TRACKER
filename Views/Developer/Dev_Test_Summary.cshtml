@@ -1,0 +1,276 @@
+﻿@model CRF_TRACKER.Models.ViewTestSummaryModel
+
+<style>
+    .form-wrapper {
+        margin: 40px auto;
+        max-width: 950px;
+        padding: 30px;
+        border: 1px solid #ccc;
+        background-color: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+    }
+
+    .form-heading {
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+        color: #333;
+    }
+
+    .form-section {
+        border: 1px solid #999;
+        margin-bottom: 20px;
+    }
+
+    .form-section-title {
+        background-color: #e0e0e0;
+        font-weight: bold;
+        padding: 8px 12px;
+        border-bottom: 1px solid #999;
+    }
+
+    .form-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .form-table td,
+        .form-table th {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            vertical-align: top;
+        }
+
+    .form-label {
+        font-weight: bold;
+        background-color: #f8f8f8;
+        width: 25%;
+    }
+
+    /* A4 Print Setup */
+    @@media print {
+        body {
+            margin: 0;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .form-wrapper {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            box-sizing: border-box;
+        }
+
+        .print-page {
+            page-break-after: always;
+        }
+
+            .print-page:last-child {
+                page-break-after: auto;
+            }
+    }
+</style>
+
+<!-- Page 1: Sections 1–4 -->
+<div id="page1" class="form-wrapper print-page">
+    <div class="form-heading">Test Summary</div>
+
+    <div class="form-section">
+        <div class="form-section-title">Section 1: Test Summary</div>
+        <table class="form-table">
+            <tr>
+                <td class="form-label">Module ID</td>
+                <td>@Model.ModuleId</td>
+                <td class="form-label">CRF ID</td>
+                <td>@Model.CrfId</td>
+            </tr>
+            <tr>
+                <td class="form-label">Module Name</td>
+                <td>@Model.ModuleName</td>
+                <td class="form-label">CRF Title</td>
+                <td>@Model.CrfTitle</td>
+            </tr>
+            <tr>
+                <td class="form-label">Iteration</td>
+                <td>@Model.Iteration</td>
+                <td class="form-label">Test Scope</td>
+                <td>@Model.TestScope</td>
+            </tr>
+            <tr>
+                <td class="form-label">Test Environment</td>
+                <td>@Model.TestEnvironment</td>
+                <td class="form-label">QA Result</td>
+                <td>@Model.QA_Result</td>
+            </tr>
+            <tr>
+                <td class="form-label">Total</td>
+                <td>@Model.Total</td>
+                <td class="form-label">Pass</td>
+                <td>@Model.Pass</td>
+            </tr>
+            <tr>
+                <td class="form-label">Fail</td>
+                <td>@Model.Fail</td>
+                <td class="form-label">Not Executed</td>
+                <td>@Model.NotExecuted</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section-title">Section 2: QA Assignment</div>
+        <table class="form-table">
+            <tr>
+                <td class="form-label">QA Start Date</td>
+                <td>@(Model.QA_StartDate?.ToString("dd-MMM-yyyy"))</td>
+                <td class="form-label">QA End Date</td>
+                <td>@(Model.QA_EndDate?.ToString("dd-MMM-yyyy"))</td>
+            </tr>
+            <tr>
+                <td class="form-label">Assigned To</td>
+                <td>@Model.QA_Assign_To_Name</td>
+                <td class="form-label">Assigned By</td>
+                <td>@Model.QA_Assign_By_Name</td>
+            </tr>
+            <tr>
+                <td class="form-label">Assigned Date</td>
+                <td>@(Model.QA_AssignedDate?.ToString("dd-MMM-yyyy"))</td>
+                <td class="form-label">QA Remarks</td>
+                <td>@Model.QA_Remarks</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section-title">Section 3: Developer QA Execution</div>
+        <table class="form-table">
+            <tr>
+                <td class="form-label">Dev QA Start</td>
+                <td>@(Model.Dev_QAStart?.ToString("dd-MMM-yyyy"))</td>
+                <td class="form-label">Dev QA Complete</td>
+                <td>@(Model.Dev_QACompl?.ToString("dd-MMM-yyyy"))</td>
+            </tr>
+            <tr>
+                <td class="form-label">QA Result</td>
+                <td>@Model.QA_Result</td>
+                <td class="form-label">QA Bug Result</td>
+                <td colspan="3">@(!string.IsNullOrWhiteSpace(Model.QA_Bug_Result) ? Model.QA_Bug_Result : "No bugs")</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section-title">Section 4: Prerequisites</div>
+        @if (Model.Prerequisites != null && Model.Prerequisites.Any())
+        {
+            <table class="form-table">
+                <thead>
+                    <tr>
+                        <th style="width: 7%">Sl No</th>
+                        <th>Prerequisite</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Prerequisites.Count; i++)
+                    {
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@Model.Prerequisites[i].PrerequisiteText</td>
+                            <td>@(Model.Prerequisites[i].Status == 1 ? "Yes" : "No")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>No prerequisite records available.</p>
+        }
+    </div>
+</div>
+
+<!-- Page 2: Sections 5–6 -->
+<div id="page2" class="form-wrapper print-page">
+    <div class="form-section">
+        <div class="form-section-title">Section 5: Checklist Coverage</div>
+        @if (Model.ChecklistCoverages != null && Model.ChecklistCoverages.Any())
+        {
+            <table class="form-table">
+                <thead>
+                    <tr>
+                        <th style="width: 7%">Sl No</th>
+                        <th style="width: 20%">Checklist Area</th>
+                        <th style="width: 40%">Points</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.ChecklistCoverages.Count; i++)
+                    {
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@Model.ChecklistCoverages[i].ChecklistArea</td>
+                            <td>@Model.ChecklistCoverages[i].ChecklistPoints</td>
+                            <td>@Model.ChecklistCoverages[i].Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>No checklist coverage records available.</p>
+        }
+    </div>
+
+    <div class="form-section">
+        <div class="form-section-title">Section 6: Test Case Summary</div>
+        @if (Model.TestCases != null && Model.TestCases.Any())
+        {
+            <table class="form-table">
+                <thead>
+                    <tr>
+                        <th style="width: 7%">Sl No</th>
+                        <th>Test Case</th>
+                        <th>Expected Result</th>
+                        <th>Actual Result</th>
+                        <th>Testcase Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.TestCases.Count; i++)
+                    {
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@Model.TestCases[i].TestCase</td>
+                            <td>@Model.TestCases[i].ExpectedResult</td>
+                            <td>@Model.TestCases[i].ActualResult</td>
+                            <td>@Model.TestCases[i].TestCaseResult</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>No test case results available.</p>
+        }
+    </div>
+
+    @*<div class="form-section">
+        <div class="form-section-title">Verification</div>
+        <table class="form-table">
+            <tr>
+                <td class="form-label" style="width: 15%;">Techlead</td>
+                <td style="width: 30%;">SRUTHY K G</td>
+                <td class="form-label" style="width: 15%;">Date</td>
+                <td style="width: 30%;"></td>
+            </tr>
+        </table>
+    </div>*@
+
+</div>

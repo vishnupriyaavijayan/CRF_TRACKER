@@ -1,0 +1,209 @@
+﻿
+@{
+    ViewBag.Title = "Settings";
+    Layout = "~/Views/Shared/CTO_LayoutPage.cshtml";
+}
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Department Form</title>
+<!-- Bootstrap CSS -->
+
+<div class="bg-light">
+    <div class="container mt-5">
+        <div class="card shadow">
+            <div class="card-body">
+                <!-- Heading inside card -->
+                <h5 class="mb-4 text-dark">Department Details</h5>
+
+                @using (Html.BeginForm("AssignReportingPerson", "CTO", FormMethod.Post, new { id = "deptForm" }))
+                {
+                    <!-- Flex row container -->
+                    <div class="d-flex flex-wrap gap-3">
+                        <!-- Department -->
+                        <div class="flex-fill">
+                            <label for="department" class="form-label">Department</label>
+                            <select class="form-select" id="department" name="DepartmentId" required>
+                                <option value="">--- Select Department ---</option>
+                                @foreach (var item in ViewBag.DepartmentTypes as List<SelectListItem>)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Sub Department -->
+                        <div class="flex-fill">
+                            <label for="subDepartment" class="form-label">Sub Department</label>
+                            <select class="form-select" id="subDepartment" name="SubDepartmentId" required>
+                                <option value="">--- Select Department ---</option>
+                                @foreach (var item in ViewBag.DepartmentTypes as List<SelectListItem>)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Report To -->
+                        <div class="flex-fill">
+                            <label for="reportTo" class="form-label">Report To</label>
+                            <select class="form-select" id="reportTo" name="ReportToEmployeeId" required>
+                                <option value="">--- Select Employee ---</option>
+                                <!-- Options will be added dynamically via JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="button" class="btn btn-secondary me-2" onclick="clearForm()">Clear</button>
+                        <button type="submit" class="btn btn-success">Add</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@if (Model.ExistingSettings != null && Model.ExistingSettings.Count > 0)
+{
+    <div class="card shadow mt-4">
+        <div class="card-body">
+            <h5 class="mb-3 text-dark">Existing Reporting Assignments</h5>
+            <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Department</th>
+                            <th>Sub Department</th>
+                            <th>Report To</th>
+                            <th>Added By</th>
+                            <th>Added On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ExistingSettings)
+                        {
+                            <tr>
+                                <td>@item.DeptName</td>
+                                <td>@item.SubDept</td>
+                                <td>@item.ReportTo</td>
+                                <td>@item.AddedBy</td>
+                                <td>@item.AddedOn.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+
+<script>
+    $(document).ready(function () {
+        $('#department').on('change', function () {
+            var deptId = $(this).val();
+            $('#reportTo').empty().append('<option>Loading...</option>');
+
+            if (deptId) {
+                $.ajax({
+                    url: '@Url.Action("GetEmployeesByDepartment", "CTO")',
+                    type: 'GET',
+                    data: { departmentId: deptId },
+                    success: function (data) {
+                        $('#reportTo').empty().append('<option value="">--- Select Employee ---</option>');
+                        $.each(data, function (index, item) {
+                            $('#reportTo').append('<option value="' + item.Value + '">' + item.Text + '</option>');
+                        });
+                    },
+                    error: function () {
+                        $('#reportTo').empty().append('<option>Error loading employees</option>');
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        // Load employees when department changes
+        $('#department').on('change', function () {
+            var deptId = $(this).val();
+            $('#reportTo').empty().append('<option>Loading...</option>');
+
+            if (deptId) {
+                $.ajax({
+                    url: '@Url.Action("GetEmployeesByDepartment", "CTO")',
+                    type: 'GET',
+                    data: { departmentId: deptId },
+                    success: function (data) {
+                        $('#reportTo').empty().append('<option value="">--- Select Employee ---</option>');
+                        $.each(data, function (index, item) {
+                            $('#reportTo').append('<option value="' + item.Value + '">' + item.Text + '</option>');
+                        });
+                    },
+                    error: function () {
+                        $('#reportTo').empty().append('<option>Error loading employees</option>');
+                    }
+                });
+            }
+        });
+
+        // Intercept form submit
+        $('#deptForm').on('submit', function (e) {
+            e.preventDefault(); // Prevent default form submission
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to add Reporting Person?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#198754', // Bootstrap success color
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, Add it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Submit the form using AJAX
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: $(this).attr('method'),
+                        data: $(this).serialize(),
+                        success: function (response) {
+                            Swal.fire({
+                                title: 'Success!',
+                                text: 'Reporting Person added successfully.',
+                                icon: 'success'
+                            }).then(() => {
+                                clearForm();      // Clear the form before reload
+                                location.reload(); // Refresh the page to reflect new data
+                            });
+                        },
+                        error: function () {
+                            Swal.fire(
+                                'Error!',
+                                'Something went wrong. Please try again.',
+                                'error'
+                            );
+                        }
+                    });
+                }
+            });
+        });
+    });
+
+    // Clear form function
+    function clearForm() {
+        $('#department').val('');
+        $('#subDepartment').val('');
+        $('#reportTo').empty().append('<option value="">--- Select Employee ---</option>');
+    }
+</script>

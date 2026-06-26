@@ -1,0 +1,56 @@
+﻿@model List<System.Web.Mvc.SelectListItem>
+
+@{
+    ViewBag.Title = "Returned CRF - CFO";
+    Layout = "~/Views/Shared/CFO_Layout.cshtml";
+}
+
+<h4 class="mb-3">Returned CRF</h4>
+
+<div class="mb-3">
+    <label class="fw-bold">Select Returned Project</label>
+
+    <select id="moduleSelect" class="form-select">
+        <option value="">-- Select Project --</option>
+
+        @if (Model != null)
+        {
+            foreach (var item in Model)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        }
+    </select>
+</div>
+
+<hr />
+
+<div id="editReturnedCRF">
+    <span class="text-muted">Select a project to view details</span>
+</div>
+
+<script>
+    document.getElementById("moduleSelect").addEventListener("change", function () {
+
+        var moduleId = this.value;
+        var container = document.getElementById("editReturnedCRF");
+
+        if (!moduleId) {
+            container.innerHTML = "<span class='text-muted'>Select a project to view details</span>";
+            return;
+        }
+
+        container.innerHTML = "<span class='text-muted'>Loading...</span>";
+
+        // ✅ CFO CONTROLLER (IMPORTANT)
+        fetch('/CFO/EditReturnedCRF?moduleId=' + moduleId)
+            .then(res => res.text())
+            .then(html => {
+                container.innerHTML = html;
+            })
+            .catch(err => {
+                container.innerHTML =
+                    "<div class='text-danger'>Error loading data</div>";
+            });
+    });
+</script>

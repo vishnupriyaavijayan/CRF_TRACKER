@@ -1,0 +1,284 @@
+﻿@model List<CRF_TRACKER.Models.AssignCRF>
+
+@{
+    ViewBag.Title = "AssignedPendingCRF";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 14px;
+    }
+
+        .styled-table thead {
+            background-color: #9EBC8A;
+            color: white;
+        }
+
+        .styled-table th, .styled-table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .styled-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .styled-table tbody tr:hover {
+            background-color: #e9f5ff;
+        }
+
+    .btn-pdf-group {
+        display: flex;
+        gap: 5px;
+    }
+
+    .badge-pending {
+        background-color: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-weight: bold;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Pending Tasks</h4>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 50vh; margin-top: 80px;">
+        <img src="https://www.multicliq.com/app/static/media/404.978c100e.gif" alt="No Data" style="width: 500px; height: 200px;" />
+    </div>
+}
+else
+{
+    @* CRITICAL: Group by Module_Id to ensure it is part of the Key *@
+    foreach (var crfGroup in Model.GroupBy(m => new { m.crf_id, m.ASS_CRF_TITLE, m.module_id }))
+    {
+        <div class="card mb-4 shadow-sm rounded-4 mt-2">
+            <div class="card-header d-flex justify-content-between align-items-center text-dark fw-bold bg-light">
+                <div>
+                    CRF ID: @crfGroup.Key.crf_id &nbsp; | &nbsp; Title: @crfGroup.Key.ASS_CRF_TITLE
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Task Id</th>
+                                <th>Task Title</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Description</th>
+                                <th>Man Hours</th>
+                                <th>Docs</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in crfGroup)
+                            {
+                                <tr>
+                                    <td>@item.TASK_ID</td>
+                                    <td>@item.TASK_TITLE</td>
+                                    <td>@(item.START_DATE != null ? Convert.ToDateTime(item.START_DATE).ToString("dd-MMM-yyyy") : "N/A")</td>
+                                    <td>@(item.END_DATE != null ? Convert.ToDateTime(item.END_DATE).ToString("dd-MMM-yyyy") : "N/A")</td>
+                                    <td>@item.TASK_DESCRIPTION</td>
+                                    <td>@item.TASK_MANHOURS</td>
+                                    <td>
+                                        <div class="btn-pdf-group">
+                                            @* 1. View Requirement (Matches Model Property Name Module_Id) *@
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    onclick="viewReqFile('@item.module_id')" title="View Requirement">
+                                                <i class="fa fa-file-pdf-o"></i> Req
+                                            </button>
+
+                                            @* 2. View Summary (Matches Model Property Names) *@
+                                            <button type="button" class="btn btn-sm btn-outline-primary btn-summary-trigger"
+                                                    data-mid="@item.module_id"
+                                                    data-cid="@item.crf_id"
+                                                    title="View Rework Summary">
+                                                <i class="fa fa-history"></i> Summ
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (item.STATUS == 0)
+                                        {
+                                            <span class="badge-pending">Pending</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@item.STATUS</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick="openStartModal(@item.TASK_ID)">Start</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="modal fade" id="summaryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Rework / Test Summary Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="summaryContainer" style="min-height: 250px;">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="btnDownloadPDF">
+                    <i class="fa fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="startTaskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="@Url.Action("Developer_start", "Developer")" onsubmit="return confirmStartTask(event)">
+            <div class="modal-content">
+                <div class="modal-header"><h5>Start Task</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" name="TaskId" id="startTaskId" />
+                    <div class="mb-3"><label class="form-label">Task Description</label><textarea class="form-control" name="TaskDescription" rows="3"></textarea></div>
+                    <div class="mb-3"><label class="form-label">Actual Start Date</label><input type="date" class="form-control" name="StartDate" value="@DateTime.Now.ToString("dd-MMM-yyyy")" required /></div>
+                </div>
+                <div class="modal-footer"><button type="submit" class="btn btn-warning">Start Task</button></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        // 1. Requirement PDF Logic
+        function viewReqFile(mId) {
+            console.log("Requirement requested for Module ID:", mId);
+
+            if (!mId || mId === '0' || mId === "") {
+                Swal.fire("Error", "Requirement file not linked to this module (ID is null).", "error");
+                return;
+            }
+
+            // Calls the ViewReqFile method in DeveloperController
+            var url = '@Url.Action("ViewReqFile", "Developer")' + '?moduleId=' + parseInt(mId);
+            window.open(url, '_blank');
+        }
+
+        $(document).ready(function () {
+            // 2. Summary Logic
+            $(document).on("click", ".btn-summary-trigger", function () {
+                var mid = $(this).attr("data-mid");
+                var cid = $(this).attr("data-cid");
+
+                if (!mid || !cid) {
+                    Swal.fire("Error", "Invalid data mapping for this task.", "error");
+                    return;
+                }
+
+                $("#summaryContainer").html('<div class="text-center p-5"><i class="fa fa-spinner fa-spin fa-3x"></i><p>Loading summary data...</p></div>');
+                $("#summaryModal").modal("show");
+
+                $.ajax({
+                    url: '@Url.Action("View_TestSummDev", "Developer")',
+                    type: 'GET',
+                    data: { moduleId: parseInt(mid), crfId: parseInt(cid) },
+                    success: function (res) {
+                        if (res.trim().length < 50) {
+                            $("#summaryContainer").html('<div class="alert alert-info">No previous test records found. This may be a fresh task assignment.</div>');
+                        } else {
+                            $("#summaryContainer").html(res);
+                        }
+                    },
+                    error: function () {
+                        $("#summaryContainer").html('<div class="alert alert-danger">Internal Server Error: Failed to fetch summary.</div>');
+                    }
+                });
+            });
+
+            // 3. PDF Download
+            $("#btnDownloadPDF").click(function () {
+                const element = document.getElementById('summaryContainer');
+                if (element.innerText.includes("No previous test records")) {
+                    Swal.fire("Note", "Nothing to download for this record.", "info");
+                    return;
+                }
+
+                html2pdf().from(element).set({
+                    margin: 10,
+                    filename: 'CRF_Test_Summary.pdf',
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                }).save();
+            });
+        });
+
+        function openStartModal(taskId) {
+            $('#startTaskId').val(taskId);
+            $('#startTaskModal').modal('show');
+        }
+
+        function confirmStartTask(e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Start Task?',
+                text: "Are you sure you want to start this task?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#ffc107',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, Start!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    Swal.fire({
+                        title: 'Started!',
+                        text: 'Task has been started successfully.',
+                        icon: 'success',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        e.target.submit(); // submit after animation
+                    });
+
+                }
+            });
+
+            return false;
+        }
+        @if (TempData["Success"] != null)
+{
+    <text>
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: '@TempData["Success"]'
+        });
+    </text>
+}
+    </script>
+}

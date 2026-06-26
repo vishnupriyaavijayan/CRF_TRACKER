@@ -1,0 +1,500 @@
+﻿@model List<CRF_TRACKER.Models.QADetailDto>
+@{
+    ViewBag.Title = "DeveloperStartedQA";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+    .arrow-badge {
+        position: relative;
+        background-color: #4f8fab;
+        color: #000;
+        padding: 15px 35px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+        clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    }
+
+    .task-id-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /*modal*/
+
+    .switch-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 34px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="red" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+            background-image: url('data:image/svg+xml;utf8,<svg fill="green" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>');
+        }
+
+    .custom-switch-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 130px;
+        height: 40px;
+    }
+
+        .custom-switch-wrapper input {
+            display: none;
+        }
+
+    .custom-switch {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background-color: #dc3545; /* Fail red */
+        border-radius: 40px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+        .custom-switch .switch-label {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50%;
+            text-align: center;
+            color: #fff;
+            font-weight: 600;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+    .pass-label {
+        left: 0;
+    }
+
+    .fail-label {
+        right: 0;
+    }
+
+    .switch-slider {
+        position: absolute;
+        height: 90%;
+        width: 50%;
+        top: 5%;
+        left: 2%;
+        background-color: white;
+        border-radius: 40px;
+        transition: left 0.3s ease;
+        z-index: 1;
+    }
+
+    input:checked + .custom-switch .switch-slider {
+        left: 48%;
+    }
+
+    input:checked + .custom-switch {
+        background-color: #28a745; /* Pass green */
+    }
+</style>
+
+@{
+    var qaStartedItems = Model ?? new List<CRF_TRACKER.Models.QADetailDto>();
+    var distinctItems = qaStartedItems
+                        .GroupBy(x => new { x.Module_Id, x.CRF_ID })
+                        .Select(g => g.First())
+                        .ToList();
+}
+<h3> Started QA</h3>
+
+@if (distinctItems.Any())
+{
+    foreach (var item in distinctItems)
+    {
+        <div class="card mb-3 border rounded p-3 mt-2">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="task-id-header">
+                    <span class="arrow-badge text-white fs-5">QA Started</span>
+                    <h5 class="fw-bold mb-0">Module ID: @item.Module_Id</h5>
+                </div>
+            </div>
+
+            <div class="row mb-2">
+                <div class="col-md-4">
+                    <strong>CRF ID:</strong> @item.CRF_ID
+                </div>
+                <div class="col-md-4">
+                    <strong>QA Assigned To:</strong> @item.QA_Assign_To
+                </div>
+                <div class="col-md-4">
+                    <strong>QA Assigned By:</strong> @item.QA_Assigned_By
+                </div>
+            </div>
+
+            <div class="row mb-2">
+                <div class="col-md-4 text-primary">
+                    <strong>QA Start Date:</strong> @(item.QA_StartDate.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4 text-danger">
+                    <strong>QA End Date:</strong> @(item.QA_EndDate.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4">
+                    <strong>QA Assigned Date:</strong> @(item.QA_Assigned_Date.ToString("dd-MMM-yyyy"))
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-success">
+                    <strong>Developer QA Start:</strong> @(item.Dev_QAStart.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4">
+                    <strong>QA Remarks:</strong> @item.QA_Remarks
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>QA Description:</strong> @item.QA_Description
+                </div>
+                <div class="col-md-4 text-primary">
+                    <strong>Test Case : </strong>
+                    <button type="button" class="btn btn-outline-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#testCaseModal"
+                            data-testcases='@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                            Model.Where(x => x.CRF_ID == item.CRF_ID && x.Module_Id == item.Module_Id)
+                            .Select(x => x.TEST_CASE).Distinct().ToList()))'
+                            data-expectedresults='@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                            Model.Where(x => x.CRF_ID == item.CRF_ID && x.Module_Id == item.Module_Id)
+                            .Select(x => x.EXPECTED_RESULT).Distinct().ToList()))'>
+                                Show
+                    </button>
+                </div>
+            </div>
+
+
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-outline-primary mt-3 create-test-summary-btn"
+                        data-module-id="@item.Module_Id"
+                        data-crf-id="@item.CRF_ID">
+                    Create Test Summary
+                </button>
+                @*<button class="btn btn-outline-success btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#completeTaskModal"
+                            onclick="setCompleteTaskId(@item.Module_Id, '@item.CRF_ID')">
+                        Complete
+                    </button>*@
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 50vh; margin-top: 50px;">
+        <img src="https://cdn1.iconfinder.com/data/icons/empty-states-bzzricon-illo/4000/404-04-512.png" style="max-width: 900px; height:400px;">
+    </div>
+}
+
+<!-- Complete Task Modal -->
+<div class="modal fade" id="completeTaskModal" tabindex="-1" aria-labelledby="completeTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update QA details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                @*<form id="completeQaForm">
+                        <input type="hidden" id="completeModuleId" name="Module_Id" />
+                        <input type="hidden" id="completeCrfId" name="CRF_ID" />
+
+                        <div class="mb-3">
+                            <label for="qaCompletionRemarks" class="form-label fw-bold">QA Completion Description</label>
+                            <textarea class="form-control" id="qaCompletionRemarks" name="QA_Completion_Description"
+                                      rows="10" maxlength="10000"
+                                      placeholder="Enter QA completion remarks (if tested more than 1 time mention the details in each iteration)">
+                            </textarea>
+                        </div>
+                    </form>*@
+
+                <form id="completeQaForm">
+                    <input type="hidden" id="completeModuleId" name="moduleId" />
+                    <input type="hidden" id="completeCrfId" name="crfId" />
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="qaCompletionRemarks" class="form-label fw-bold">QA Completed Description</label>
+                                <textarea class="form-control" id="qaCompletionRemarks" name="QA_Completion_Description"
+                                          rows="12" maxlength="10000"
+                                          placeholder="Enter QA completion remarks (if tested more than 1 time mention the details in each iteration)">
+                </textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <!-- QA Result -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold d-block">QA Result</label>
+                                <div class="custom-switch-wrapper">
+                                    <input type="checkbox" id="qaSwitch" name="QA_Result" />
+                                    <label for="qaSwitch" class="custom-switch">
+                                        <span class="switch-label pass-label">Pass</span>
+                                        <span class="switch-label fail-label">Fail</span>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Test Bugs (only show if Fail) -->
+                            <div class="mb-3" id="bugTextareaContainer" style="display: none;">
+                                <label for="testBugs" class="form-label fw-bold">Test Bugs (If any)</label>
+                                <textarea class="form-control" id="testBugs" name="QA_Bug_result" rows="5"
+                                          placeholder="Enter bug details..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+
+
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" data-bs-dismiss="modal">Return CRF</button>
+                <button type="button" class="btn btn-success" onclick="submitQACompletion()">Complete QA</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🧪 Test Case Modal -->
+<div class="modal fade" id="testCaseModal" tabindex="-1" aria-labelledby="testCaseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Test Case Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered table-sm" id="testCaseTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">#</th>
+                            <th>Test Case</th>
+                            <th>Expected Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Will be populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+    // Set values when opening modal
+    function setCompleteTaskId(moduleId, crfId) {
+        $("#completeModuleId").val(moduleId);
+        $("#completeCrfId").val(crfId);
+        $("#qaCompletionRemarks").val('');
+        $("#testBugs").val('');
+        $("#qaSwitch").prop("checked", true); // Set switch to Pass by default
+        $("#bugTextareaContainer").hide();
+    }
+
+
+    // Toggle bug textarea on QA result change
+    $(document).on('change', '#qaSwitch', function () {
+        const isPass = $(this).is(':checked');
+        $('#bugTextareaContainer').toggle(!isPass);
+    });
+
+    function submitQACompletion() {
+    const moduleId = $("#completeModuleId").val();
+    const crfId = $("#completeCrfId").val();
+    const remarks = $("#qaCompletionRemarks").val().trim();
+    const bugs = $("#testBugs").val().trim();
+    const qaResult = $("#qaSwitch").is(":checked") ? "Pass" : "Fail";
+
+    if (!remarks) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Remarks required',
+            text: 'Please enter the QA completion description.',
+        });
+        return;
+    }
+
+    if (qaResult === 'Fail' && !bugs) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Bug details required',
+            text: 'Please enter the Test Bugs when QA has failed.',
+        });
+        return;
+    }
+
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "Do you want to mark this CRF as QA completed?",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, mark as complete',
+        cancelButtonText: 'Cancel'
+    }).then((resultConfirm) => {
+        if (resultConfirm.isConfirmed) {
+            $.ajax({
+                url: '@Url.Action("Dev_MarkQA", "Developer")',
+                method: 'POST',
+                data: {
+                    crfId: crfId,
+                    moduleId: moduleId,
+                    QA_Result: qaResult,
+                    QA_Bug_result: bugs,
+                    QA_Completion_Description: remarks
+                },
+                success: function () {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Completed!',
+                        text: 'QA marked as completed.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    $('#completeTaskModal').modal('hide');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Something went wrong while completing QA.',
+                    });
+                }
+            });
+        }
+    });
+}
+</script>
+
+@*Test Summary view*@
+
+<script>
+    // Redirect to full view when Create Test Summary button is clicked
+    $(document).on("click", ".create-test-summary-btn", function () {
+        const moduleId = $(this).data("module-id");
+        const crfId = $(this).data("crf-id");
+
+        if (moduleId && crfId) {
+            // Redirect to Create_TestSummary view with query parameters
+           window.location.href = '@Url.Action("Create_TestSummary", "Developer")' +
+    `?moduleId=${moduleId}&crfId=${crfId}`;
+
+        } else {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Missing Data',
+                text: 'Module ID or CRF ID is missing. Please try again.'
+            });
+        }
+    });
+</script>
+
+@*Test Case*@
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var testCaseModal = document.getElementById('testCaseModal');
+
+        testCaseModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+
+            var testCasesRaw = JSON.parse(button.getAttribute('data-testcases') || '[]');
+            var expectedResultsRaw = JSON.parse(button.getAttribute('data-expectedresults') || '[]');
+
+            // Split lines or double pipes
+            var testCases = testCasesRaw.flatMap(tc => tc.split(/\r?\n|\|\|/)).map(tc => tc.trim()).filter(tc => tc);
+            var expectedResults = expectedResultsRaw.flatMap(er => er.split(/\r?\n|\|\|/)).map(er => er.trim()).filter(er => er);
+
+            var tableBody = testCaseModal.querySelector('#testCaseTable tbody');
+            tableBody.innerHTML = '';
+
+            var count = Math.max(testCases.length, expectedResults.length);
+
+            if (count === 0) {
+                tableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No test cases or expected results found.</td></tr>';
+                return;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const tc = testCases[i] || '';
+                const er = expectedResults[i] || '';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${i + 1}</td><td>${tc}</td><td>${er}</td>`;
+                tableBody.appendChild(row);
+            }
+        });
+    });
+</script>
+
+

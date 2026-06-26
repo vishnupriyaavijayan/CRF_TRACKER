@@ -1,0 +1,439 @@
+﻿
+@{
+    ViewBag.Title = "DailyWorkForm";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+    .form-wrapper {
+        max-width: 800px;
+        margin: 40px auto; /* This centers the form within the layout content */
+        padding: 20px;
+    }
+
+    .form-container {
+        background: #fff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        border-radius: 10px;
+    }
+
+    h2 {
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin-bottom: 20px;
+        color: #666;
+    }
+
+    .row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+        .row > * {
+            flex: 1;
+        }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        background: #f9f9f9;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    .card {
+        border: 1px solid #ddd;
+        padding: 20px;
+        border-radius: 8px;
+        background: #fafafa;
+        margin-top: 10px;
+    }
+
+    .btn {
+        background-color: #5E936C;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+        .btn:hover {
+            background-color: #93DA97;
+        }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+        table th, table td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+    }
+
+    /*remove btn*/
+
+    button.remove-btn {
+        background-color: #e74c3c; /* red color */
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: background-color 0.3s ease;
+    }
+
+        button.remove-btn:hover {
+            background-color: #c0392b; /* darker red on hover */
+        }
+</style>
+
+@using (Html.BeginForm("DailyWorkSubmit", "Developer", FormMethod.Post, new { onsubmit = "return validateForm()" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-container">
+        <h2>Daily Work Status</h2>
+
+        <div class="row">
+            <div>
+                <label>Date</label>
+                <input type="date" name="WorkDate" />
+            </div>
+            <div>
+                <label>Project Name</label>
+                <input type="text" name="ProjectName" placeholder="Project Name" />
+            </div>
+            <div>
+                <label>Tech Lead Name</label>
+                <input type="text" name="TechLeadName" placeholder="Tech Lead Name" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div>
+                <label>Developer Name</label>
+                <input type="text" name="DeveloperName" placeholder="Developer Name" />
+            </div>
+            <div>
+                <label>Task ID</label>
+                <input type="text" name="TaskID" placeholder="Task ID" />
+            </div>
+            <div></div>
+        </div>
+
+        <div class="card">
+            <div class="row">
+                <div>
+                    <label>Task Description</label>
+                    <textarea id="taskDesc" placeholder="Describe the task" rows="3"></textarea>
+                </div>
+                <div>
+                    <label>Priority</label>
+                    <select id="priority">
+                        <option value="">Select</option>
+                        <option>High</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Status</label>
+                    <select id="status">
+                        <option value="">Select</option>
+                        <option>Pending</option>
+                        <option>In-progress</option>
+                        <option>Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Start Time</label>
+                    <input type="time" id="startTime" />
+                </div>
+                <div>
+                    <label>End Time</label>
+                    <input type="time" id="endTime" />
+                </div>
+                <div>
+                    <label>Challenges</label>
+                    <textarea id="challenges" placeholder="Challenges faced" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label>Comments</label>
+                    <textarea id="comments" placeholder="Comments" rows="2"></textarea>
+                </div>
+                <div class="mt-4">
+                    <button type="button" class="btn" onclick="addTask()">+ Add Task</button>
+                </div>
+            </div>
+
+            <table id="taskTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Sl No</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Challenges</th>
+                        <th>Comments</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <div id="taskInputsContainer"></div>
+        </div>
+
+        <button class="btn" type="submit">Submit</button>
+    </div>
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    let taskIndex = 0;
+
+    function addTask() {
+        const desc = document.getElementById("taskDesc").value.trim();
+        const priority = document.getElementById("priority").value.trim();
+        const status = document.getElementById("status").value.trim();
+        const start = document.getElementById("startTime").value.trim();
+        const end = document.getElementById("endTime").value.trim();
+
+        // Validate task inputs before adding
+        if (!desc) {
+            alert("Please enter Task Description.");
+            return;
+        }
+        if (!priority) {
+            alert("Please select Priority.");
+            return;
+        }
+        if (!status) {
+            alert("Please select Status.");
+            return;
+        }
+        if (!start) {
+            alert("Please enter Start Time.");
+            return;
+        }
+        if (!end) {
+            alert("Please enter End Time.");
+            return;
+        }
+
+        // Existing code below to add the task to table and hidden inputs
+
+        const challenges = document.getElementById("challenges").value.trim();
+        const comments = document.getElementById("comments").value.trim();
+
+        const table = document.getElementById("taskTable");
+        const tbody = table.querySelector("tbody");
+        const serialNo = tbody.rows.length + 1;
+
+        const row = document.createElement("tr");
+        row.setAttribute("data-index", taskIndex);
+        row.innerHTML = `
+        <td>${serialNo}</td>
+        <td>${desc}</td>
+        <td>${priority}</td>
+        <td>${status}</td>
+        <td>${start}</td>
+        <td>${end}</td>
+        <td>${challenges}</td>
+        <td>${comments}</td>
+        <td><button type="button" class="remove-btn" onclick="removeTask(this)">Remove</button></td>
+    `;
+        tbody.appendChild(row);
+        table.style.display = "table";
+
+        const container = document.getElementById("taskInputsContainer");
+        const taskHtml = `
+        <div class="task-group" data-index="${taskIndex}">
+            <input type="hidden" name="Tasks[${taskIndex}].TaskDescription" value="${desc}" />
+            <input type="hidden" name="Tasks[${taskIndex}].Priority" value="${priority}" />
+            <input type="hidden" name="Tasks[${taskIndex}].Status" value="${status}" />
+            <input type="hidden" name="Tasks[${taskIndex}].StartTime" value="${start}" />
+            <input type="hidden" name="Tasks[${taskIndex}].EndTime" value="${end}" />
+            <input type="hidden" name="Tasks[${taskIndex}].Challenges" value="${challenges}" />
+            <input type="hidden" name="Tasks[${taskIndex}].Comments" value="${comments}" />
+        </div>
+    `;
+        container.insertAdjacentHTML("beforeend", taskHtml);
+        taskIndex++;
+
+        // Clear inputs after adding
+        document.getElementById("taskDesc").value = "";
+        document.getElementById("priority").value = "";
+        document.getElementById("status").value = "";
+        document.getElementById("startTime").value = "";
+        document.getElementById("endTime").value = "";
+        document.getElementById("challenges").value = "";
+        document.getElementById("comments").value = "";
+    }
+
+    function removeTask(button) {
+        const row = button.closest("tr");
+        const index = row.getAttribute("data-index");
+
+        row.remove();
+        const inputGroup = document.querySelector(`#taskInputsContainer .task-group[data-index='${index}']`);
+        if (inputGroup) inputGroup.remove();
+
+        // Reindex serial numbers (optional)
+        const tbody = document.querySelector("#taskTable tbody");
+        Array.from(tbody.rows).forEach((r, i) => {
+            r.cells[0].textContent = i + 1;
+        });
+
+        if (tbody.rows.length === 0) {
+            document.getElementById("taskTable").style.display = "none";
+        }
+    }
+</script>
+
+<script>
+    function validateForm() {
+        let missingFields = [];
+
+        // Top-level inputs
+        const workDate = document.querySelector('input[name="WorkDate"]').value.trim();
+        const projectName = document.querySelector('input[name="ProjectName"]').value.trim();
+        const techLeadName = document.querySelector('input[name="TechLeadName"]').value.trim();
+        const developerName = document.querySelector('input[name="DeveloperName"]').value.trim();
+        const taskID = document.querySelector('input[name="TaskID"]').value.trim();
+
+        if (!workDate) missingFields.push("Work Date");
+        if (!projectName) missingFields.push("Project Name");
+        if (!techLeadName) missingFields.push("Tech Lead Name");
+        if (!developerName) missingFields.push("Developer Name");
+        if (!taskID) missingFields.push("Task ID");
+
+        // Validate tasks container
+        const taskGroups = document.querySelectorAll('#taskInputsContainer .task-group');
+        if (taskGroups.length === 0) {
+            missingFields.push("At least one Task (Add at least one task)");
+        } else {
+            // Validate each task required fields (exclude challenges & comments)
+            taskGroups.forEach(group => {
+                const idx = group.getAttribute('data-index');
+
+                const desc = group.querySelector(`input[name="Tasks[${idx}].TaskDescription"]`).value.trim();
+                const priority = group.querySelector(`input[name="Tasks[${idx}].Priority"]`).value.trim();
+                const status = group.querySelector(`input[name="Tasks[${idx}].Status"]`).value.trim();
+                const startTime = group.querySelector(`input[name="Tasks[${idx}].StartTime"]`).value.trim();
+                const endTime = group.querySelector(`input[name="Tasks[${idx}].EndTime"]`).value.trim();
+
+                if (!desc) missingFields.push(`Task #${parseInt(idx) + 1}: Task Description`);
+                if (!priority) missingFields.push(`Task #${parseInt(idx) + 1}: Priority`);
+                if (!status) missingFields.push(`Task #${parseInt(idx) + 1}: Status`);
+                if (!startTime) missingFields.push(`Task #${parseInt(idx) + 1}: Start Time`);
+                if (!endTime) missingFields.push(`Task #${parseInt(idx) + 1}: End Time`);
+            });
+        }
+
+        if (missingFields.length > 0) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Missing Required Fields',
+                html: `<ul style="text-align:left;">${missingFields.map(f => `<li>${f}</li>`).join('')}</ul>`
+            });
+            return false;
+        }
+
+        // All validations passed
+        return true;
+    }
+</script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(function() {
+        $('form').on('submit', function(e) {
+    e.preventDefault();
+
+    if (!validateForm()) {
+        // Validation failed, don't proceed
+        return;
+    }
+
+    Swal.fire({
+        title: 'Do you want to update daily work status?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, update it!',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            var formData = $(e.target).serialize();
+
+            $.ajax({
+                url: '@Url.Action("DailyWorkSubmit", "Developer")',
+                type: 'POST',
+                data: formData,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Daily Work Updated',
+                            text: 'Your daily work has been updated successfully.'
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Update Failed',
+                            text: response.message || 'Something went wrong!'
+                        });
+                    }
+                },
+                error: function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Server Error',
+                        text: 'Failed to submit your daily work. Please try again later.'
+                    });
+                }
+            });
+        }
+        // If canceled, do nothing
+    });
+});
+    });
+</script>
+
+
+
+
+

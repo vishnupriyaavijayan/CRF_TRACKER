@@ -1,0 +1,563 @@
+﻿
+@{
+    ViewBag.Title = "DailyWorkForm_CTO";
+    Layout = "~/Views/Shared/CTO_LayoutPage.cshtml";
+}
+
+<style>
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-size: 14px;
+        table-layout: fixed; /* keeps column widths consistent */
+    }
+
+        table th:nth-child(6),
+        table td:nth-child(6) {
+            width: 30%; /* or 250px — increase as needed */
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+    /* Description text wrapper */
+    td .short-desc,
+    td .full-desc {
+        display: block;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+
+
+    .form-wrapper {
+        max-width: 800px;
+        margin: 40px auto; /* This centers the form within the layout content */
+        padding: 20px;
+    }
+
+    .form-container {
+        background: #fff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        border-radius: 10px;
+    }
+
+    h2 {
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin-bottom: 20px;
+        color: #666;
+    }
+
+    .row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+        .row > * {
+            flex: 1;
+        }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        background: #f9f9f9;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    .card {
+        border: 1px solid #ddd;
+        padding: 20px;
+        border-radius: 8px;
+        background: #fafafa;
+        margin-top: 10px;
+    }
+    /*
+    .btn {
+        background-color: #5E936C;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+        .btn:hover {
+            background-color: #93DA97;
+        }*/
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+        table th, table td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+    }
+
+    /*remove btn*/
+
+    /*button.remove-btn {
+        background-color: #e74c3c;*/ /* red color */
+    /*color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: background-color 0.3s ease;
+    }
+
+        button.remove-btn:hover {
+            background-color: #c0392b;*/ /* darker red on hover */
+    /*}*/
+
+    /*dailywork list button*/
+
+    /*    .btn {
+        background-color: #5E936C;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+    }*/
+
+    /*        .btn:hover {
+            background-color: #93DA97;
+        }*/
+
+    /* Modal container */
+    .slide-modal {
+        position: fixed;
+        top: 0;
+        right: -100%; /* Hidden offscreen initially */
+        width: 75%; /* 3/4th of viewport */
+        height: 100vh;
+        background: white;
+        box-shadow: -4px 0 10px rgba(0,0,0,0.2);
+        transition: right 0.3s ease;
+        z-index: 1050;
+        overflow-y: auto;
+    }
+
+        /* When modal is visible */
+        .slide-modal.open {
+            right: 0;
+        }
+
+    /* Modal content padding */
+    .slide-modal-content {
+        position: relative;
+        height: 100%;
+        padding: 20px;
+    }
+
+    /* Close button */
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 24px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+    }
+</style>
+
+@using (Html.BeginForm("DailyWorkSubmit", "CTO", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-container">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4>Daily Work Status</h4>
+            <button type="button"
+                    id="showDailyWorkBtn"
+                    data-url="@Url.Action("GetDailyWork", "CTO")"
+                    class="btn btn-success">
+                Work List
+            </button>
+        </div>
+
+        <!-- First Row: Date | Work Name -->
+        <div class="row">
+            <div>
+                <label>Date</label>
+                <input type="date" name="WorkDate" />
+            </div>
+            <div>
+                <label>Work Name</label>
+                <input type="text" name="Workname" id="WorkName" placeholder="Work Name" />
+            </div>
+        </div>
+
+        <!-- Second Row: End Time | Work Description -->
+        <div class="row">
+            <div>
+                <label>Start Time</label>
+                <input type="time" name="StartTime" id="startTime" />
+            </div>
+            <div>
+                <label>End Time</label>
+                <input type="time" name="EndTime" id="endTime" />
+            </div>
+        </div>
+
+        <!-- Single Row: Start Time centered -->
+        <div class="row">
+            <div style="flex: 1;">
+                <label>Work Description</label>
+                <textarea name="WorkDescription" id="WorkDescription" placeholder="Describe the work" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="button" class="btn btn-secondary" onclick="addTask()">+ Add Task</button>
+        </div>
+
+        <table id="taskTable" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Sl No</th>
+                    <th>Work Name</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th style="width : 25rem;">Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="taskInputsContainer"></div>
+
+        <button class="btn btn-success mt-3" id="submitBtn" type="button">Submit</button>
+    </div>
+
+}
+
+@*daily work modal*@
+
+<div id="dailyWorkModal" class="slide-modal">
+    <div class="slide-modal-content">
+        <button class="close-btn" onclick="closeDailyWork()">×</button>
+        <div id="dailyWorkModalBody">
+            <!-- Partial view content will load here -->
+            Loading...
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    let taskIndex = 0;
+
+    function addTask() {
+        const workName = document.getElementById("WorkName").value.trim();
+        const startTime = document.getElementById("startTime").value.trim();
+        const endTime = document.getElementById("endTime").value.trim();
+        const workDesc = document.getElementById("WorkDescription").value.trim();
+
+        let errors = [];
+
+        if (!workName) errors.push("• Please enter Work Name.");
+        if (!startTime) errors.push("• Please enter Start Time.");
+        if (!endTime) errors.push("• Please enter End Time.");
+        if (!workDesc) errors.push("• Please enter Work Description.");
+
+        // Word count check
+        if (workDesc.length > 500) {
+            errors.push("• Work description must not exceed 500 characters.");
+        }
+
+        function isPM(time) {
+            const [hour] = time.split(':').map(Number);
+            return hour >= 12;
+        }
+
+        function isAM(time) {
+            const [hour] = time.split(':').map(Number);
+            return hour < 12;
+        }
+
+        if (startTime && endTime && isPM(startTime) && isAM(endTime)) {
+            errors.push("• End Time cannot be in AM if Start Time is in PM.");
+        }
+
+        if (errors.length > 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Please fix the following issues:",
+                html: errors.join("<br>"),
+            });
+            return;
+        }
+
+        const shortDesc = workDesc.length > 40 ? workDesc.substring(0, 40) + '...' : workDesc;
+
+        const table = document.getElementById("taskTable");
+        const tbody = table.querySelector("tbody");
+        const serialNo = tbody.rows.length + 1;
+
+        const row = document.createElement("tr");
+        row.setAttribute("data-index", taskIndex);
+        row.innerHTML = `
+        <td>${serialNo}</td>
+        <td>${workName}</td>
+        <td>${startTime}</td>
+        <td>${endTime}</td>
+        <td>
+            <div class="short-desc" style="white-space: pre-wrap;">${shortDesc}</div>
+            ${workDesc.length > 40 ? `<a href="#" class="read-more" data-full="${workDesc}">Read more</a>` : ''}
+        </td>
+        <td><button type="button" class="btn btn-danger" onclick="removeTask(this)">Remove</button></td>
+    `;
+        tbody.appendChild(row);
+        table.style.display = "table";
+
+        const container = document.getElementById("taskInputsContainer");
+        const taskHtml = `
+        <div class="task-group" data-index="${taskIndex}">
+            <input type="hidden" name="Tasks[${taskIndex}].WorkName" value="${workName}" />
+            <input type="hidden" name="Tasks[${taskIndex}].StartTime" value="${startTime}" />
+            <input type="hidden" name="Tasks[${taskIndex}].EndTime" value="${endTime}" />
+            <input type="hidden" name="Tasks[${taskIndex}].WorkDescription" value="${workDesc}" />
+        </div>
+    `;
+        container.insertAdjacentHTML("beforeend", taskHtml);
+        taskIndex++;
+
+        document.getElementById("WorkName").value = "";
+        document.getElementById("startTime").value = "";
+        document.getElementById("endTime").value = "";
+        document.getElementById("WorkDescription").value = "";
+    }
+
+
+
+    function removeTask(button) {
+        const row = button.closest("tr");
+        const index = row.getAttribute("data-index");
+        row.remove();
+
+        const inputGroup = document.querySelector(`#taskInputsContainer .task-group[data-index='${index}']`);
+        if (inputGroup) inputGroup.remove();
+
+        // Reindex table serial numbers
+        const tbody = document.querySelector("#taskTable tbody");
+        Array.from(tbody.rows).forEach((r, i) => {
+            r.cells[0].textContent = i + 1;
+        });
+
+        if (tbody.rows.length === 0) {
+            document.getElementById("taskTable").style.display = "none";
+        }
+    }
+</script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const WORK_START = "08:30";
+        const WORK_END = "17:30";
+
+        function toMinutes(time) {
+            const [h, m] = time.split(":").map(Number);
+            return h * 60 + m;
+        }
+
+        const startInput = document.querySelector('input[name="StartTime"]');
+        const endInput = document.querySelector('input[name="EndTime"]');
+
+        function validateTime() {
+            if (!startInput.value || !endInput.value) return;
+
+            const start = toMinutes(startInput.value);
+            const end = toMinutes(endInput.value);
+            const min = toMinutes(WORK_START);
+            const max = toMinutes(WORK_END);
+
+            // 🚫 Outside working hours
+            if (start < min || end > max) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Invalid Time',
+                    text: 'Work hours must be between 8:30 AM and 5:30 PM.'
+                });
+                startInput.value = "";
+                endInput.value = "";
+                return;
+            }
+
+            // 🚫 Start must be less than End
+            if (start >= end) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Invalid Time Range',
+                    text: 'Start time must be earlier than end time.'
+                });
+                endInput.value = "";
+                return;
+            }
+        }
+
+        startInput.addEventListener('change', validateTime);
+        endInput.addEventListener('change', validateTime);
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#submitBtn").on("click", function (e) {
+            // Check if at least one task is added
+            if ($("#taskTable tbody tr").length === 0) {
+                Swal.fire("No Task Added", "Please add at least one task before submitting.", "warning");
+                return;
+            }
+
+            Swal.fire({
+                title: "Submit Daily Work?",
+                text: "Do you want to submit daily work?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Yes, submit",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = $('form');
+                    const formData = form.serialize();
+
+                    $.ajax({
+                        url: form.attr('action'),
+                        type: form.attr('method'),
+                        data: formData,
+                        success: function (response) {
+                            const parts = response.split("|");
+                            const status = parts[0];
+                            const message = parts[1];
+
+                            if (status === "success") {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Submitted!",
+                                    text: message
+                                }).then(() => {
+                                    clearForm(); // clear form on success
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Error!",
+                                    text: message || "Submission failed."
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Server Error",
+                                text: "Something went wrong while submitting the form."
+                            });
+                        }
+                    });
+                }
+            });
+        });
+
+        function clearForm() {
+            // Clear input fields
+            $("#WorkName, #startTime, #endTime, #WorkDescription").val('');
+            $("#status").val('');
+
+            // Remove all task rows
+            $("#taskTable tbody").empty();
+            $("#taskTable").hide();
+
+            // Remove hidden inputs
+            $("#taskInputsContainer").empty();
+
+            // Reset index counter
+            taskIndex = 0;
+        }
+    });
+</script>
+
+
+<script>
+    document.addEventListener("click", function (e) {
+        if (e.target && e.target.classList.contains("read-more")) {
+            e.preventDefault();
+            const link = e.target;
+            const cell = link.parentElement;
+            const shortDescDiv = cell.querySelector(".short-desc");
+            const fullDesc = link.getAttribute("data-full");
+
+            if (link.textContent === "Read more") {
+                shortDescDiv.textContent = fullDesc;
+                link.textContent = "Read less";
+            } else {
+                shortDescDiv.textContent = fullDesc.substring(0, 40) + '...';
+                link.textContent = "Read more";
+            }
+        }
+    });
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('#showDailyWorkBtn').on('click', function (e) {
+      e.preventDefault(); // Prevent navigation to the href link
+
+      // Open the sliding modal
+      $('#dailyWorkModal').addClass('open');
+
+      // Show a loading placeholder
+      $('#dailyWorkModalBody').html('Loading...');
+
+      // Load the partial view via AJAX (GET request)
+      $.get('@Url.Action("GetDailyWork", "CTO")', function (data) {
+        $('#dailyWorkModalBody').html(data);
+      }).fail(function () {
+        $('#dailyWorkModalBody').html('<p>Error loading daily work list.</p>');
+      });
+    });
+  });
+
+  function closeDailyWork() {
+    $('#dailyWorkModal').removeClass('open');
+  }
+</script>

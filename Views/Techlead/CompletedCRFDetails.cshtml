@@ -1,0 +1,191 @@
+﻿@{
+    ViewBag.Title = "CompletedCRFDetails";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+
+    // ✅ Get current Techlead ID to exclude from tester selection
+    var currentTechleadId = Session["user_id"]?.ToString().Trim();
+}
+
+@model List<CRF_TRACKER.Models.AssignCRF>
+
+<div class="container mt-4">
+    <h4 class="mb-4">Completed CRF Details</h4>
+
+    @foreach (var moduleGroup in Model.GroupBy(x => new { x.module_id, x.Module_Title }))
+    {
+        var moduleId = "moduleCollapse_" + moduleGroup.Key.module_id;
+
+        // ✅ Logic: Identify the Developer of this module to exclude them later
+       
+
+        <div class="card shadow mb-4">
+            <div class="card-header text-dark d-flex justify-content-between align-items-center"
+                 style="cursor: pointer;"
+                 data-bs-toggle="collapse" data-bs-target="#@moduleId" aria-expanded="false" aria-controls="@moduleId">
+                <div class="text-danger">
+                    @*<strong>Module ID:</strong> @moduleGroup.Key.module_id &nbsp;&nbsp;|&nbsp;&nbsp;*@
+                    <strong>Module Name:</strong> @moduleGroup.Key.Module_Title
+                </div>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+
+            <div id="@moduleId" class="collapse">
+                <div class="card-body">
+                    <form class="qa-form" method="post" action="@Url.Action("VerifyModuleCRF", "Techlead")">
+                        <input type="hidden" name="moduleId" value="@moduleGroup.Key.module_id" />
+
+                        @foreach (var crfGroup in moduleGroup.GroupBy(x => new { x.crf_id, x.ASS_CRF_TITLE }))
+                        {
+                            var crfId = $"crfCollapse_{moduleGroup.Key.module_id}_{crfGroup.Key.crf_id}";
+                            var firstItem = crfGroup.First();
+                            var crfDeveloperId = firstItem.DEVELOPER?.ToString().Trim();   // ✅ ADD THIS
+
+
+
+                            <div class="card border p-2 mb-3 bg-light-subtle qa-crf-section">
+                                <div class="card-header d-flex justify-content-between align-items-center"
+                                     style="cursor: pointer;"
+                                     data-bs-toggle="collapse" data-bs-target="#@crfId" aria-expanded="false"
+                                     aria-controls="@crfId">
+                                    <div>
+                                        <strong>CRF ID:</strong> @firstItem.crf_id &nbsp;|&nbsp;
+                                        <strong>CRF Title:</strong> @firstItem.ASS_CRF_TITLE
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </div>
+
+                                <div id="@crfId" class="collapse">
+                                    <div class="card-body">
+                                        <div class="d-flex flex-wrap gap-4 mb-3">
+                                            <div><strong>Developer:</strong> @firstItem.DEVELOPER_NAME</div>
+                                            <div>
+                                                <strong>Status:</strong>
+                                                @* ✅ Since this list only shows CRFs ready for QA, status is always Completed *@
+                                                <span class="text-success fw-bold">Development Completed</span>
+                                            </div>
+                                            <div><strong>Expected QA Start:</strong> @(firstItem.EXPE_QASTART?.ToString("dd-MMM-yyyy"))</div>
+                                            <div><strong>Expected QA End:</strong> @(firstItem.EXPE_QAEND?.ToString("dd-MMM-yyyy"))</div>
+                                            <div><strong>Module Target Date:</strong> @(firstItem.MOD_TARGETDATE?.ToString("dd-MMM-yyyy"))</div>
+                                        </div>
+
+                                        <div class="row">
+                                            <input type="hidden" name="CRF_ID" value="@firstItem.crf_id" />
+
+                                            <div class="col-md-4 mb-2">
+                                                <label class="form-label fw-bold">Assign Tester</label>
+                                                <select class="form-select tester-dropdown" name="QA_Assign_To" required>
+                                                    <option value="">-- Select Tester --</option>
+                                                    @foreach (var dev in firstItem.DeveloperList ?? new List<CRF_TRACKER.Models.SelectBrsTitle>())
+                                                    {
+                                                        var currentEmpId = dev.Value?.ToString().Trim();
+                                                        // ✅ EXCLUSION: This CRF's Developer AND current Techlead cannot be selected
+                                                        if (currentEmpId != crfDeveloperId && currentEmpId != currentTechleadId)
+                                                        {
+                                                            <option value="@dev.Value">@dev.Text</option>
+                                                        }
+
+                                                    }
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-4 mb-2">
+                                                <label class="form-label fw-bold">QA Start Date</label>
+                                                <input type="date" class="form-control" name="QA_StartDate" required min="@DateTime.Now.ToString("dd-MMM-yyyy")" />
+                                            </div>
+
+                                            <div class="col-md-4 mb-2">
+                                                <label class="form-label fw-bold">QA End Date</label>
+                                                <input type="date" class="form-control" name="QA_EndDate" required min="@DateTime.Now.ToString("dd-MMM-yyyy")" />
+                                            </div>
+
+                                            <div class="col-md-6 mb-2">
+                                                <label class="form-label fw-bold">QA Description</label>
+                                                <textarea class="form-control" rows="3" name="QA_Description" placeholder="Enter QA description" required></textarea>
+                                            </div>
+
+                                            <div class="col-md-6 mb-2">
+                                                <label class="form-label fw-bold">QA Remarks</label>
+                                                <textarea class="form-control" rows="3" name="QA_Remarks" placeholder="Enter remarks" required></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="text-end mt-3">
+                            <button type="submit" class="btn btn-outline-primary shadow-sm">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span class="ms-2 fw-bold">Verify & Assign QA</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // ✅ AUTO-DATE VALIDATION: End Date must be after Start Date
+            $("input[name='QA_StartDate']").on("change", function () {
+                let startDate = $(this).val();
+                let endDateInput = $(this).closest(".row").find("input[name='QA_EndDate']");
+                endDateInput.attr("min", startDate);
+            });
+
+            $(".qa-form").on("submit", function (e) {
+                e.preventDefault();
+                let form = $(this);
+                let errors = [];
+
+                form.find("input[required], select[required], textarea[required]").each(function () {
+                    if (!$(this).val()) {
+                        let label = $(this).closest(".col-md-4, .col-md-6, .mb-2").find("label").text().trim();
+                        errors.push(label + " is required");
+                    }
+                });
+
+                if (errors.length > 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Validation Errors",
+                        html: "<ul style='text-align:left;'>" + errors.map(e => "<li>" + e + "</li>").join("") + "</ul>"
+                    });
+                    return;
+                }
+
+                Swal.fire({
+                    title: "Ready to Assign?",
+                    text: "The QA phase will begin for this module.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Assign",
+                    cancelButtonText: "Cancel"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: form.attr("action"),
+                            type: "POST",
+                            data: form.serialize(),
+                            success: function () {
+                                Swal.fire("Success", "Tester has been assigned successfully!", "success").then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function () {
+                                Swal.fire("Error", "Could not save details. Please try again.", "error");
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,433 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>C R F</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="~/Content/Site.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #ecf0ed;
+            color: black;
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+        }
+
+            .sidebar h2 {
+                font-size: 2rem;
+                font-weight: bold;
+            }
+
+            .sidebar .nav-link {
+                color: black;
+                margin: 10px 0;
+                padding: 10px 15px;
+                border-radius: 10px;
+                transition: all 0.3s ease;
+            }
+
+                .sidebar .nav-link.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    backdrop-filter: blur(6px);
+                    -webkit-backdrop-filter: blur(6px);
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    font-weight: 600;
+                }
+
+                .sidebar .nav-link:hover {
+                    background: rgba(255, 255, 255, 0.15);
+                    backdrop-filter: blur(6px);
+                    -webkit-backdrop-filter: blur(6px);
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .top-navbar {
+            background-color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .footer {
+            padding: 10px 20px;
+            background: #f4f7fa;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            font-size: 0.8rem;
+            color: #fff;
+        }
+
+        .main-footer {
+            position: fixed;
+            bottom: 0;
+            left: 250px; /* assuming sidebar is 250px */
+            right: 0;
+            background-color: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            z-index: 1030;
+        }
+
+        .text-pink {
+            color: #e91e63;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding-bottom: 60px; /* height of footer */
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar d-flex flex-column">
+        <div class="text-center my-2">
+            <img src="https://www.freeiconspng.com/thumbs/profile-icon-png/profile-icon-28.png"
+                 class="rounded-circle bg-white p-2"
+                 height="80" width="90" alt="Profile"
+                 id="profileImage"
+                 style="cursor:pointer;" />
+            <div class="mt-2 fw-bold">
+                @Session["username"]<br />
+                <small>@Session["Post"]</small>
+            </div>
+        </div>
+
+        <nav class="nav flex-column">
+
+            <!-- Developer Dashboard -->
+            <a class="nav-link fw-bolder" href="@Url.Action("ClientDashboard", "Client")">
+                <i class="fa-solid fa-house me-2"></i><span class="ms-2">Dashboard</span>
+            </a>
+
+
+            <a class="nav-link fw-bold" href="@Url.Action("BrsCreation", "Client")">
+                <i class="fa-solid fa-plus"></i><span class="ms-2">Create BRS</span>
+            </a>
+
+            <a class="nav-link fw-bolder d-flex align-items-center gap-2" href="@Url.Action("ReturnedCRF_Client", "Client")">
+                <i class="fa-solid fa-arrow-rotate-left"></i>
+                Returned CRF
+            </a>
+
+            <!-- Daily Work -->
+            <a class="nav-link fw-bold" href="@Url.Action("UATDetailsForClient", "Client")">
+                <i class="fa-solid fa-circle-check"></i><span class="ms-2">Confirm UAT</span>
+            </a>
+
+            <a class="nav-link fw-bold" href="@Url.Action("GetLiveModuleDetails", "Client")">
+                <i class="fa-solid fa-circle-xmark"></i><span class="ms-2">CRF Close Requests</span>
+            </a>
+
+            <a class="nav-link fw-bold" href="@Url.Action("CRFProgress_Client", "Client")">
+                <i class="fa-solid fa-chart-line"></i><span class="ms-2">Project Progress</span>
+            </a>
+
+        </nav>
+
+
+    </div>
+
+    <div class="main-content">
+        <div class="top-navbar">
+            @*<div>
+                <input type="text" class="form-control d-inline-block w-auto" placeholder="Search Projects.." />
+            </div>*@
+            <div>
+                <a href="@Url.Action("ClientDashboard", "Client")">
+                    <img src="@Url.Content("~/Scripts/Logo/c (9).png")"
+                         height="70" width="120"
+                         style="margin-left: 500px;" alt="Logo" />
+                </a>
+            </div>
+            @*<img src="~/Scripts/Logo/c (6).png" />*@
+            <div class="d-flex align-items-center gap-3">
+                <div id="currentDateTime" class="text-muted fs-6 mt-2"></div>
+                <div>
+                    <div class="dropdown">
+                        <button class="btn dropdown-toggle" type="button" id="userBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-user"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userBtn">
+                            <li>
+                                <a id="logoutLink" class="dropdown-item" href="@Url.Action("Logout", "Login")">
+                                    <i class="fa-solid fa-power-off me-2"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid py-4">
+            @RenderBody()
+        </div>
+    </div>
+    <footer class="main-footer d-flex justify-content-between align-items-center px-4 py-2">
+        <div class="text-start">
+            <div>Copyright © Manappuram Asset Finance Limited</div>
+            <div>
+                Visit us on :
+                <span>
+                    <a href="https://www.maafin.in/" target="_blank" rel="noopener noreferrer" style="color: #3f9e6f;">
+                        Manappuram Asset Finance Ltd
+                    </a>
+                </span>
+            </div>
+        </div>
+        <div class="text-end">
+            Developed By : <span style="color: #3f9e6f;">Maafin IT</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+
+<script>
+  document.getElementById('logoutLink').addEventListener('click', function(e) {
+    e.preventDefault(); // prevent default link action
+
+    Swal.fire({
+      title: 'Do you want to log out of the system?',
+      icon: 'warning',
+        showCancelButton: true,
+        reverseButtons: true,
+      confirmButtonColor: '#9fcaa9',  // your green shade
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, log out',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // Redirect to Logout URL generated by Razor
+        window.location.href = '@Url.Action("Logout", "Login")';
+      }
+    });
+  });
+</script>
+
+<script>
+    function formatDateTime(date) {
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+
+        return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function updateDateTime() {
+        const now = new Date();
+        document.getElementById("currentDateTime").textContent = formatDateTime(now);
+    }
+
+    // Update immediately and then every second
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById('profileImage').addEventListener('click', function () {
+        Swal.fire({
+            title: '@Session["username"]',
+            html: `
+                <img src="https://www.freeiconspng.com/thumbs/profile-icon-png/profile-icon-28.png"
+                    style="border-radius:50%;width:120px;height:90px;margin:10px auto 15px auto;display:block;"
+                    alt="Profile Icon" />
+                <p>@Session["Post"]</p>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Logout',
+            cancelButtonText: 'Stay on Page',
+            reverseButtons: true,
+            icon: null,  // no default icon
+            customClass: {
+                popup: 'text-center',
+                cancelButton: 'custom-cancel-btn'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '@Url.Action("Logout", "Login")';
+            }
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const currentUrl = window.location.pathname.toLowerCase();
+
+    const crfTasksSubLinks = [
+        "@(@Url.Action("AssignedPendingCRF", "Developer").ToLower())",
+        "@(@Url.Action("StartedCRFList", "Developer").ToLower())",
+        "@(@Url.Action("PausedCRFList", "Developer").ToLower())",
+        "@(@Url.Action("CompletedCRFList", "Developer").ToLower())"
+    ];
+
+    const crfQASubLinks = [
+        "@(@Url.Action("PendingQAList", "Developer").ToLower())",
+        "@(@Url.Action("DeveloperStartedQA", "Developer").ToLower())",
+        "@(@Url.Action("DeveloperCompletedQA", "Developer").ToLower())"
+    ];
+
+    // Expand CRF Tasks if current URL matches any submenu
+    if (crfTasksSubLinks.includes(currentUrl)) {
+        const crfTasksMenu = new bootstrap.Collapse(document.getElementById('crfTasksSubMenu'), { toggle: false });
+        crfTasksMenu.show();
+    }
+
+    // Expand CRF QA if current URL matches any submenu
+    if (crfQASubLinks.includes(currentUrl)) {
+        const crfQAMenu = new bootstrap.Collapse(document.getElementById('crfQASubMenu'), { toggle: false });
+        crfQAMenu.show();
+    }
+
+    // Highlight the active submenu link
+    document.querySelectorAll('.nav-link').forEach(link => {
+        const href = link.getAttribute('href');
+        if (href && currentUrl === href.toLowerCase()) {
+            link.classList.add('active');
+        }
+    });
+});
+</script>
+
+<style>
+    /* Custom style for Stay on Page button */
+    .custom-cancel-btn {
+        background-color: #9fcaa9 !important;
+        color: white !important;
+        border: none !important;
+    }
+
+        .custom-cancel-btn:hover {
+            background-color: #8bb390 !important;
+            color: white !important;
+        }
+
+    .nav-link.active {
+        background-color: #d3d3d3;
+        font-weight: bold;
+    }
+
+    .sidebar {
+        width: 250px;
+        background-color: #ecf0ed;
+        color: black;
+        height: 100vh;
+        position: fixed;
+        padding: 20px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+    }
+
+        /* Optional: WebKit scrollbar styling */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+            .sidebar::-webkit-scrollbar-thumb:hover {
+                background-color: rgba(0, 0, 0, 0.3);
+            }
+
+
+
+    /* Circular spinner with green stroke */
+    .spinner {
+        width: 60px;
+        height: 60px;
+        border: 6px solid rgba(0, 0, 0, 0.1);
+        border-top: 6px solid #16610E; /* Green color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 10px;
+    }
+
+    .loading-text {
+        font-size: 14px;
+        color: #555;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    /* Animation */
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+@*back button disabled*@
+
+<script>
+    (function () {
+        history.pushState(null, document.title, location.href);
+        window.addEventListener('popstate', function () {
+            history.pushState(null, document.title, location.href);
+        });
+    })();
+</script>
+
+
+<script>
+    window.addEventListener("load", function () {
+        const loader = document.getElementById("spinner-overlay");
+
+        if (loader) {
+            loader.style.transition = "opacity 0.5s ease";
+            loader.style.opacity = 0;
+
+            setTimeout(() => {
+                loader.style.display = "none";
+            }, 500);
+        }
+    });
+</script>
+

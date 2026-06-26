@@ -1,0 +1,189 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>ACCESS DENIED | Spider-Sense</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        /* Animated Web Corner - Top Left */
+        .corner-web-left {
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle at 0% 0%, transparent 20%, rgba(255, 0, 0, 0.1) 21%, transparent 22%), repeating-radial-gradient(circle at 0% 0%, transparent 0, transparent 40px, rgba(255, 0, 0, 0.2) 41%, transparent 42%);
+            border-bottom-right-radius: 100%;
+            border-right: 2px solid rgba(255, 0, 0, 0.3);
+            border-bottom: 2px solid rgba(255, 0, 0, 0.3);
+            z-index: 5;
+            animation: webShootLeft 0.8s ease-out forwards;
+            transform-origin: top left;
+        }
+
+        /* Animated Web Corner - Top Right */
+        .corner-web-right {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle at 100% 0%, transparent 20%, rgba(255, 0, 0, 0.1) 21%, transparent 22%), repeating-radial-gradient(circle at 100% 0%, transparent 0, transparent 40px, rgba(255, 0, 0, 0.2) 41%, transparent 42%);
+            border-bottom-left-radius: 100%;
+            border-left: 2px solid rgba(255, 0, 0, 0.3);
+            border-bottom: 2px solid rgba(255, 0, 0, 0.3);
+            z-index: 5;
+            animation: webShootRight 0.8s ease-out forwards;
+            transform-origin: top right;
+        }
+
+        @@keyframes webShootLeft {
+            0% {
+                transform: scale(0) rotate(-45deg);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes webShootRight {
+            0% {
+                transform: scale(0) rotate(45deg);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        /* Background texture */
+        .web-bg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/pinstriped-suit.png');
+            opacity: 0.05;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .alert-card {
+            background: #ffffff;
+            border: 4px solid #ff0000;
+            padding: 50px;
+            border-radius: 15px;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(255, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+            /* Red scanning line animation */
+            .alert-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 2px;
+                background: #ff0000;
+                animation: scan 3s linear infinite;
+            }
+
+        @@keyframes scan {
+            0% {
+                top: 0;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        h1 {
+            color: #ff0000;
+            text-transform: uppercase;
+            font-weight: 900;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #444;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .btn-web {
+            background: #ff0000;
+            color: white;
+            text-decoration: none;
+            padding: 14px 35px;
+            font-weight: bold;
+            border-radius: 5px;
+            text-transform: uppercase;
+            transition: 0.3s;
+            display: inline-block;
+            border: 2px solid #ff0000;
+        }
+
+            .btn-web:hover {
+                background: transparent;
+                color: #ff0000;
+                box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+            }
+    </style>
+</head>
+<body>
+
+    <div class="web-bg-pattern"></div>
+    <div class="corner-web-left"></div>
+    <div class="corner-web-right"></div>
+
+    <div class="container">
+        <div class="alert-card">
+            <div style="font-size: 50px; margin-bottom: 15px;">🕷️</div>
+            <h1> unauthorized access!</h1>
+            <p>
+                
+                <strong>This area is restricted.</strong> <br>
+                Please head back to safety.
+            </p>
+
+            <a href="@Url.Action("Login", "Login")" class="btn-web">
+                Back to Login
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+﻿@model List<CRF_TRACKER.Models.SelectBrsTitle>
+
+@{
+    ViewBag.Title = "CRF_CoordTitle";
+    Layout = "~/Views/Shared/Coordinator_LayoutPage1.cshtml";
+}
+
+<h3>Module Title</h3>
+
+<select id="brsDropdown" class="form-select" aria-label="Select BRS Title">
+    <option selected disabled>Choose Module</option>
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <option value="@item.Value">@item.Text</option>
+        }
+    }
+</select>
+
+<div id="brsDetailsContainer">
+    @* Partial view content will be loaded here *@
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#brsDropdown').change(function () {
+                var selectedCRFTitle = $(this).val();
+                if (selectedCRFTitle) {
+                    $.ajax({
+                        url: '@Url.Action("GetCRFDetails", "Coordinator")',
+                        type: 'GET',
+                        data: { CRFid: selectedCRFTitle },
+                        success: function (result) {
+                            $('#brsDetailsContainer').html(result);
+                        },
+                        error: function (xhr, status, error) {
+                            alert("Error loading details: " + error);
+                        }
+                    });
+                } else {
+                    $('#brsDetailsContainer').empty();
+                }
+            });
+        });
+    </script>
+}

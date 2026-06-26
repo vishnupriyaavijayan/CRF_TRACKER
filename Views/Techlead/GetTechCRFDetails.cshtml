@@ -1,0 +1,270 @@
+﻿@model List<CRF_TRACKER.Models.BRSViewModel>
+
+<style>
+    .arrow-icon.rotate-down {
+        transform: rotate(90deg);
+    }
+
+    .recommend-toggle:hover {
+        text-decoration: underline;
+    }
+</style>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">No details found for this selection.</div>
+}
+else
+{
+    foreach (var item in Model)
+    {
+        <form method="post" class="recommend-reject-form" data-crfid="@item.Module_Id">
+            @Html.AntiForgeryToken() <!-- good for security -->
+            <input type="hidden" name="CRFId" value="@item.Module_Id" />
+            <div class="card crf-card mb-4 shadow-sm mt-4" data-crfid="@item.Module_Id">
+                <div class="card-header bg-light">
+                    <strong>Module Title : @item.module_title</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-md-6"><strong>Module ID :</strong> @item.Module_Id</div>
+                        <div class="col-md-6"><strong>Module Type :</strong> @item.ModuleType</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6"><strong>Module Name : </strong> @item.ModuleName</div>
+                        <div class="col-md-6"><strong>Priority : </strong> @item.Priority</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <strong>Expected Date:</strong>
+                            @(item.ExpectedDate.HasValue ? item.ExpectedDate.Value.ToString("dd-MMM-yyyy") : "-")
+                        </div>
+                        <div class="col-md-6"><strong>Submitted Date : </strong> @item.SubmittedDate.ToString("dd-MMM-yyyy")</div>
+                        
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-6"><strong>Requirement : </strong> @item.RequirementDesc</div>
+                        <div class="col-md-6"><strong>Submitted By : </strong> @item.SubmittedBy_Name</div>
+                        <div class="col-md-6">
+                            <strong>Attached File : </strong>
+                            @if (item.FileData != null && item.FileData.Length > 0)
+                            {
+                                <a href="@Url.Action("ViewCRFFile", "Techlead", new { moduleId = item.Module_Id })"
+                                   class="btn btn-link" target="_blank">
+                                    View File
+                                </a>
+                            }
+                            else
+                            {
+                                <span>No File</span>
+                            }
+                        </div>
+                    </div>
+                    <!-- Toggle Text Link with Arrow -->
+                    <div class="recommend-toggle mb-2 mt-3 text-danger" style="cursor: pointer; font-weight: 500;" data-target="#recom-@item.Module_Id">
+                        <span class="arrow-icon me-1" style="display: inline-block; transition: transform 0.3s;">&#9658;</span>
+                        Recommendation Details
+                    </div>
+
+                    <!-- Unified Recommendation Container -->
+                    <div class="recommendation-wrapper mb-4 mt-3" id="recom-@item.Module_Id" style="display: none;">
+
+                        <div class="d-flex shadow-sm" style="background-color: #fff; border-radius: 8px; overflow: hidden;">
+
+                            <!-- Left Section (Emp Code) -->
+                            <div style="background-color: #de8852; color: white; padding: 30px 20px; min-width: 310px; display: flex; align-items: center; justify-content: center;">
+                                <div class="text-center">
+                                    <div style="font-size: 16px; font-weight: 500;">REQUESTED BY</div>
+                                    <div style="font-size: 22px; font-weight: bold;">@item.SubmittedBy_Name</div>
+                                </div>
+                            </div>
+
+                            <!-- Right Content -->
+                            <div class="p-3" style="flex-grow: 1;">
+                                <h5 class="mb-3"><strong>User Request</strong></h5>
+
+                                <div class="row mb-2">
+                                    <div class="col-md-6"><strong>User Id :</strong> @item.SubmittedBy</div>
+                                    <div class="col-md-6"><strong>Requested Date :</strong> @item.SubmittedDate.ToString("dd-MMM-yyyy")</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BH Recommendation -->
+                        <div class="d-flex shadow-sm recommendation-card mb-3 mt-3" style="background-color: #fff; border-radius: 8px; overflow: hidden;">
+                            <!-- Left Section -->
+                            <div style="background-color: #A4B465; color: white; padding: 30px 20px; min-width: 310px; display: flex; align-items: center; justify-content: center; ">
+                                <div class="text-center">
+                                    <div style="font-size: 16px; font-weight: 500;">RECOMMENDED BY</div>
+                                    <div style="font-size: 22px; font-weight: bold;">@item.BH_Name</div>
+                                </div>
+                            </div>
+
+                            <!-- Right Content -->
+                            <div class="p-3" style="flex-grow: 1;">
+                                <h5 class="mb-3"><strong>Business Head</strong></h5>
+
+                                <div class="row mb-2">
+                                    <div class="col-md-6"><strong>Recommended Head Id :</strong> @item.BHId</div>
+                                    <div class="col-md-6"><strong>Recommended Date :</strong>  @(item.BHRecomDate?.ToString("dd-MMM-yyyy") ?? "-")</div>
+                                </div>
+
+                                <div class="row mb-2">
+                                    <div class="col-md-12"><strong>Remarks :</strong> @item.BHRemarks</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Coordinator Recommendation -->
+                        <div class="d-flex shadow-sm recommendation-card" style="background-color: #fff; border-radius: 8px; overflow: hidden;">
+                            <!-- Left Section -->
+                            <div style="background-color: #90b2e8; color: white; padding: 30px 20px; min-width: 310px; display: flex; align-items: center; justify-content: center; ">
+                                <div class="text-center">
+                                    <div style="font-size: 16px; font-weight: 500;">RECOMMENDED BY</div>
+                                    <div style="font-size: 22px; font-weight: bold;">@item.Coord_Name</div>
+                                </div>
+                            </div>
+
+                            <!-- Right Content -->
+                            <div class="p-3" style="flex-grow: 1;">
+                                <h5 class="mb-3"><strong>Coordinator</strong></h5>
+
+                                <div class="row mb-2">
+                                    <div class="col-md-6"><strong>Coordinator Id :</strong> @item.Coord_Id</div>
+                                    <div class="col-md-6"><strong>Recommended Date :</strong>  @(item.CoorRecomDate?.ToString("dd-MMM-yyyy") ?? "-")</div>
+                                </div>
+
+                                <div class="row mb-2">
+                                    <div class="col-md-12"><strong>Remarks :</strong> @item.Coord_Remarks</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Techlead Remarks -->
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <label><strong>Target Date:</strong></label>
+                            <input type="date" name="TargetDate" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label><strong>Estimated Manhours:</strong></label>
+                            <input type="text" name="Manhours" class="form-control" placeholder="Hours for work" required />
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-12">
+                            <label><strong>Remarks (required):</strong></label>
+                            <textarea class="form-control remarks-input" name="TechRemarks" rows="2" placeholder="Enter your remarks..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-success me-2" data-action="recommend">Recommend</button>
+                        <button type="submit" class="btn btn-warning" data-action="reject">Return</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    }
+}
+<script>
+    $(document).ready(function () {
+        $(".recommend-toggle").click(function () {
+            var targetId = $(this).data("target");
+            $(targetId).slideToggle("fast");
+
+            // Rotate arrow
+            $(this).find(".arrow-icon").toggleClass("rotate-down");
+        });
+    });
+
+</script>
+
+
+
+
+<script>
+    $(document).ready(function () {
+        $(".recommend-reject-form button").click(function (e) {
+            e.preventDefault();
+
+            var $form = $(this).closest("form");
+            var action = $(this).data("action");
+            var crfId = $form.data("crfid");
+
+            var remarks = $form.find("textarea[name='TechRemarks']").val().trim();
+            var targetDate = $form.find("input[name='TargetDate']").val().trim();
+            var manhours = $form.find("input[name='Manhours']").val().trim();
+
+            // ✅ Validate Remarks
+            if (remarks === "") {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Remarks Required',
+                    text: 'Please enter remarks before proceeding.',
+                    confirmButtonColor: '#f0ad4e'
+                });
+                return;
+            }
+
+            // ✅ Validate Target Date
+            if (targetDate === "") {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Target Date Required',
+                    text: 'Please select a target date.',
+                    confirmButtonColor: '#f0ad4e'
+                });
+                return;
+            }
+
+            // ✅ Validate Manhours as non-empty string
+            if (manhours === "") {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Manhours Required',
+                    text: 'Please enter estimated manhours (can be a description).',
+                    confirmButtonColor: '#f0ad4e'
+                });
+                return;
+            }
+
+            var formData = new FormData($form[0]);
+
+            var actionUrl = "";
+            if (action === "recommend") {
+                actionUrl = '@Url.Action("Tech_Recommendation", "Techlead")';
+            } else if (action === "reject") {
+                actionUrl = '@Url.Action("Tech_Return", "Techlead")';
+            }
+
+            $.ajax({
+                url: actionUrl,
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: action === "recommend" ? 'Recommended!' : 'Returned!',
+                        text: 'Module ID ' + crfId + ' has been ' + (action === "recommend" ? 'recommended.' : 'returned.'),
+                        confirmButtonColor: '#3085d6'
+                    }).then(() => {
+                        window.location.href = '@Url.Action("CRF_TechleadTitle", "Techlead")';
+                    });
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'Something went wrong while trying to ' + action + ' the Module ID ' + crfId + '.',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            });
+        });
+    });
+</script>
+

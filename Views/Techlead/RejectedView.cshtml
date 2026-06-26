@@ -1,0 +1,248 @@
+﻿
+@{
+    ViewBag.Title = "RejectedView";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+@model List<CRF_TRACKER.Models.BRSViewModel>
+
+@{
+    var seenIds = new HashSet<int>();
+}
+
+<!-- Custom styles -->
+<style>
+    .requirement-cell {
+        max-width: 250px;
+        width: 250px;
+        vertical-align: top;
+        position: relative;
+    }
+
+    .requirement-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: normal;
+        cursor: pointer;
+        transition: max-height 0.3s ease;
+    }
+
+        .requirement-text.expanded {
+            -webkit-line-clamp: unset;
+            overflow: visible;
+            cursor: default;
+        }
+
+    .read-more-toggle {
+        color: #0d6efd;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.9em;
+        margin-left: 5px;
+        user-select: none;
+        display: inline-block;
+        margin-top: 4px;
+    }
+</style>
+
+
+@*<div class="container mt-1">
+    <div class="card shadow rounded-3">
+        <div class="card-header text-white" style="background-color: #a3bfaa;">
+            <h5 class="mb-0">Pending CRF</h5>
+        </div>*@
+<h5 class="mb-0">Rejected CRF</h5>
+<div class="card-body">
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-striped table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Module Id</th>
+                    <th>Module Type</th>
+                    <th>Module Name</th>
+                    <th>Requirement</th>
+                    <th>Priority</th>
+                    <th>Expected Date</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody id="brsTableBody">
+                @foreach (var item in Model.Where(x => new[] { 8, 11, 12 }.Contains(x.Status)))                // Only pending
+                {
+                    if (!seenIds.Contains(item.Module_Id))
+                    {
+                        seenIds.Add(item.Module_Id);
+                        <tr>
+                            <td>@item.Module_Id</td>
+                            <td>@item.ModuleType</td>
+                            <td>@item.ModuleName</td>
+                            <td class="requirement-cell">
+                                <div class="requirement-text">@item.RequirementDesc</div>
+                                @if (!string.IsNullOrEmpty(item.RequirementDesc) && item.RequirementDesc.Length > 100)
+                                {
+                                    <span class="read-more-toggle">Read More</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Priority == "High")
+                                {
+                                    <span style="color: red; font-weight: bold;">@item.Priority</span>
+                                }
+                                else if (item.Priority == "Medium")
+                                {
+                                    <span style="color: blue; font-weight: bold;">@item.Priority</span>
+                                }
+                                else if (item.Priority == "Low")
+                                {
+                                    <span style="color: goldenrod; font-weight: bold;">@item.Priority</span>
+                                }
+                                else
+                                {
+                                    <span>@item.Priority</span>
+                                }
+                            </td>
+                            <td>@(item.ExpectedDate.HasValue ? item.ExpectedDate.Value.ToString("dd-MMM-yyyy") : "N/A")</td>
+                            <td>@item.SubmittedDate.ToString("dd-MMM-yyyy")</td>
+                            <td>
+                                @{
+                                    string rejectedStage = "";
+                                    string statusColor = "rose"; // all pending in red
+
+                                    switch (item.Status)
+                                    {
+                                        case 8:
+                                            rejectedStage = "Rejected - Dept Head";
+                                            break;
+                                        case 11:
+                                            rejectedStage = "Rejected - CFO";
+                                            break;
+                                        case 12:
+                                            rejectedStage = "Rejected - CEO";
+                                            break;
+                                        default:
+                                            rejectedStage = "Unknown";
+                                            statusColor = "gray";
+                                            break;
+                                    }
+                                }
+
+                                <strong style="color:@statusColor">@rejectedStage</strong>
+                            </td>
+                            <td>
+                                @if (item.FileData != null && item.FileData.Length > 0)
+                                {
+                                    <a href="@Url.Action("ViewCRFFile", "Techlead", new { moduleId = item.Module_Id })" target="_blank">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>No File</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        <div class="d-flex justify-content-center mt-3" id="paginationControls"></div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-center align-items-center" style="height: 63vh;">
+            <div class="text-center p-4" style="max-width: 400px;">
+                <h1 class="display-3 text-dark">404</h1>
+                <p class="mb-4">No data Found</p>
+                <a href="@Url.Action("Techlead_Dashboard", "Techlead")" class="btn btn-primary" style="background-color: gray; border: none;">
+                    Back to homepage
+                </a>
+            </div>
+        </div>
+    }
+</div>
+@*</div>
+    </div>*@
+
+<!-- Scripts -->
+@section Scripts {
+    <style>
+        .pagination .page-item .page-link {
+            color: #000;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #9fcaa9 !important;
+            border-color: #9fcaa9 !important;
+            color: #000 !important;
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const rows = document.querySelectorAll("#brsTableBody tr");
+            const rowsPerPage = 8;
+            const totalPages = Math.ceil(rows.length / rowsPerPage);
+            const paginationControls = document.getElementById("paginationControls");
+
+            function showPage(page) {
+                const start = (page - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+
+                rows.forEach((row, index) => {
+                    row.style.display = (index >= start && index < end) ? "" : "none";
+                });
+
+                renderPagination(page);
+            }
+
+            function renderPagination(currentPage) {
+                let buttonsHtml = '<ul class="pagination">';
+                for (let i = 1; i <= totalPages; i++) {
+                    buttonsHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                                        <a class="page-link" href="#" data-page="${i}">${i}</a>
+                                    </li>`;
+                }
+                buttonsHtml += '</ul>';
+                paginationControls.innerHTML = buttonsHtml;
+
+                document.querySelectorAll("#paginationControls .page-link").forEach(btn => {
+                    btn.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        const page = parseInt(this.dataset.page);
+                        showPage(page);
+                    });
+                });
+            }
+
+            if (rows.length > 0) {
+                showPage(1);
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll('.read-more-toggle').forEach(toggle => {
+                toggle.addEventListener('click', function () {
+                    const reqDiv = this.previousElementSibling;
+                    const isExpanded = reqDiv.classList.contains('expanded');
+
+                    if (isExpanded) {
+                        reqDiv.classList.remove('expanded');
+                        this.textContent = "Read More";
+                    } else {
+                        reqDiv.classList.add('expanded');
+                        this.textContent = "Read Less";
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+

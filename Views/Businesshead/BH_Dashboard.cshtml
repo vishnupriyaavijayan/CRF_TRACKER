@@ -1,0 +1,83 @@
+﻿@{
+    ViewBag.Title = "BH_Dashboard";
+    Layout = "~/Views/Shared/BHLayoutPage.cshtml";
+
+    // ✅ FIXED ViewBag mapping
+    int crf = ViewBag.BRSCount ?? 0;
+    int pending = ViewBag.BH_PendingCount ?? 0;
+    int recommended = ViewBag.BH_RecommendedCount ?? 0;
+    int rejected = ViewBag.BH_RejectedCount ?? 0;
+
+    int total = crf + pending + recommended + rejected;
+
+    double GetPercentage(int count) =>
+        total == 0 ? 0 : Math.Round((double)count / total * 100, 2);
+}
+
+<div class="container mt-5">
+    <div class="row g-4 justify-content-center">
+
+        @functions {
+            public HtmlString CreateStatusCard(string title, int count, string color, string clickUrl = null)
+            {
+                const double radius = 30;
+                const double circumference = 2 * Math.PI * radius;
+
+                string clickableStyle = !string.IsNullOrEmpty(clickUrl) ? "cursor: pointer;" : "";
+                string onClick = !string.IsNullOrEmpty(clickUrl)
+                    ? $"onclick=\"window.location='{clickUrl}'\""
+                    : "";
+
+                return new HtmlString($@"
+                        <div class='col-12 col-md-4 col-lg-2'>
+                            <div class='card shadow rounded-4 p-3 text-center h-100' style='{clickableStyle}' {onClick}>
+                                <h6 class='fw-bold mb-3'>{title}</h6>
+                                <svg width='120' height='120'>
+                                    <circle cx='60' cy='60' r='{radius}' stroke='#eee' stroke-width='8' fill='none' />
+                                    <circle cx='60' cy='60' r='{radius}' stroke='{color}' stroke-width='8' fill='none'
+                                        stroke-dasharray='{circumference}'
+                                        stroke-dashoffset='0'
+                                        stroke-linecap='round'
+                                        style='transform: rotate(-90deg); transform-origin: 50% 50%;' />
+                                    <text x='60' y='70' text-anchor='middle'
+                                          font-size='28' fill='{color}' font-weight='bold'>{count}</text>
+                                </svg>
+                            </div>
+                        </div>");
+            }
+        }
+
+        <div class="container mt-5">
+            <div class="row g-4 justify-content-center">
+                @CreateStatusCard("Created BRS", crf, "#a1c0ff",
+                    Url.Action("CreatedBRS", "Businesshead"))
+
+                @CreateStatusCard("Pending CRF", pending, "#fa6180",
+                    Url.Action("CreatedBRS", "Businesshead", new { status = 1 }))
+
+                @CreateStatusCard("Recommended CRF", recommended, "#5a9e69",
+                    Url.Action("CreatedBRS", "Businesshead", new { status = 2 }))
+
+                @CreateStatusCard("Rejected CRF", rejected, "#e3eb78",
+                    Url.Action("CreatedBRS", "Businesshead", new { status = 8 }))
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .card {
+        min-height: 180px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+</style>

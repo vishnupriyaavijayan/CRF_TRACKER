@@ -1,0 +1,179 @@
+﻿@model List<CRF_TRACKER.Models.QADetailDto>
+@{
+    ViewBag.Title = "Dev_QAStart";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+    .arrow-badge {
+        position: relative;
+        background-color: #346073; /* Yellow */
+        color: #000;
+        padding: 15px 35px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+        clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    }
+
+    .task-id-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+
+
+
+<h3 class="text-warning">Started CRF</h3>
+
+
+@if (Model != null && Model.Any(m => Convert.ToInt32(m.TASK_STATUS) == 1))
+{
+    foreach (var item in Model.Where(m => Convert.ToInt32(m.TASK_STATUS) == 1))
+    {
+        <div class="card mb-3 border rounded p-3 mt-2">
+            <!-- Title -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="task-id-header">
+                    <span class="arrow-badge text-white fs-5">Started</span>
+                    <h5 class="fw-bold mb-0">Task ID: @item.TASK_ID</h5>
+                </div>
+            </div>
+
+            <!-- 1st Row -->
+            <div class="row mb-2">
+                <div class="col-md-4">
+                    <strong>Task Title:</strong> @item.TASK_TITLE
+                </div>
+                <div class="col-md-4">
+                    <strong>CRF Title:</strong> @item.ASS_CRF_TITLE
+                </div>
+                <div class="col-md-4">
+                    <strong>Description:</strong> @item.TASK_DESCRIPTION
+                </div>
+            </div>
+
+            <!-- 2nd Row -->
+            <div class="row mb-2">
+                <div class="col-md-4 text-primary">
+                    <strong>Started Date:</strong> @(item.DEVSTART_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4">
+                    <strong>Started By:</strong> @item.Dev_QAStart
+                </div>
+                <div class="col-md-4">
+                    <strong>Started Description:</strong> @item.QA_Description
+                </div>
+            </div>
+
+            <!-- 3rd Row -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>Assigned Date:</strong> @(item.ASSIGN_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4 text-danger">
+                    <strong>Assigned Start:</strong> @(item.QA_StartDate.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4 text-danger">
+                    <strong>Assigned End:</strong> @(item.QA_EndDate.ToString("dd-MMM-yyyy"))
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#pauseTaskModal" onclick="setPauseTaskId(@item.TASK_ID)">Pause</button>
+                <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#completeTaskModal" onclick="setCompleteTaskId(@item.TASK_ID)">Complete</button>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info">No tasks found with status: Development Started.</div>
+}
+
+
+<!-- Pause Task Modal -->
+<div class="modal fade" id="pauseTaskModal" tabindex="-1" aria-labelledby="pauseTaskLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="/Developer/Developer_Pause">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pauseTaskLabel">Pause Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Hidden TaskId -->
+                    <input type="hidden" name="TaskId" id="pauseTaskId" />
+
+                    <!-- Pause Description -->
+                    <div class="mb-3">
+                        <label for="PauseDescription" class="form-label">Pause Description</label>
+                        <textarea class="form-control" name="PauseDescription" rows="3" placeholder="Why are you pausing the task?"></textarea>
+                    </div>
+
+                    <!-- Pause Date -->
+                    <div class="mb-3">
+                        <label for="PauseDate" class="form-label">Pause Date</label>
+                        <input type="date" class="form-control" name="PauseDate" required />
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Pause Task</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- Complete Task Modal -->
+<div class="modal fade" id="completeTaskModal" tabindex="-1" aria-labelledby="completeTaskLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="/Developer/Developer_complete">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="completeTaskLabel">Complete Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Hidden TaskId -->
+                    <input type="hidden" name="TaskId" id="completeTaskId" />
+
+                    <!-- Completion Description -->
+                    <div class="mb-3">
+                        <label for="CompletedDescription" class="form-label">Completion Description</label>
+                        <textarea class="form-control" name="CompletedDescription" rows="3" placeholder="What was done in this task?"></textarea>
+                    </div>
+
+                    <!-- Completion Date -->
+                    <div class="mb-3">
+                        <label for="CompleteDate" class="form-label">Completion Date</label>
+                        <input type="date" class="form-control" name="CompleteDate" required />
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Complete Task</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function setPauseTaskId(taskId) {
+        document.getElementById("pauseTaskId").value = taskId;
+    }
+
+    function setCompleteTaskId(taskId) {
+        document.getElementById("completeTaskId").value = taskId;
+    }
+</script>
+

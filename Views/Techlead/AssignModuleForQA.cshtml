@@ -1,0 +1,195 @@
+﻿
+@{
+    ViewBag.Title = "AssignModuleForQA";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+@model List<CRF_TRACKER.Models.AssignCRF>
+
+<style>
+    .crf-card-body {
+        display: flex;
+        flex-direction: row;
+        background-color: #f8f9fa;
+        border-radius: 15px;
+        overflow: hidden;
+        padding: 20px;
+        gap: 20px;
+    }
+
+    .left-panel {
+        width: 70%;
+    }
+
+    .right-panel {
+        width: 30%;
+        background-color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        padding: 20px;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 14px;
+    }
+
+        .styled-table thead {
+            background-color: #CAE8BD;
+            color: black;
+        }
+
+        .styled-table th,
+        .styled-table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .styled-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .styled-table tbody tr:hover {
+            background-color: #e9f5ff;
+        }
+
+    .right-panel label {
+        font-weight: 500;
+        margin-top: 10px;
+        margin-bottom: 5px;
+    }
+
+    .right-panel input,
+    .right-panel select {
+        margin-bottom: 10px;
+    }
+
+/*ribbon*/
+    .ribbon-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .ribbon {
+        position: relative;
+        background-color: #1976d2; /* Deep blue like your image */
+        color: white;
+        font-weight: bold;
+        font-size: 18px;
+        padding: 12px 40px;
+        text-align: center;
+        display: inline-block;
+    }
+
+        .ribbon::before,
+        .ribbon::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-top: 30px solid transparent;
+            border-bottom: 30px solid transparent;
+        }
+
+        .ribbon::before {
+            left: -30px;
+            border-right: 30px solid #1976d2; /* Folded edge */
+        }
+
+        .ribbon::after {
+            right: -30px;
+            border-left: 30px solid #1976d2; /* Folded edge */
+        }
+
+
+</style>
+
+@foreach (var group in Model.GroupBy(x => new { x.module_id, x.Module_Title }))
+{
+    <div class="card shadow mb-4">
+        <div class="card-header text-dark">
+            <strong>Module ID:</strong> @group.Key.module_id &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong>Module Title:</strong> @group.Key.Module_Title
+        </div>
+
+        <div class="crf-card-body">
+            <!-- Left Panel - Table -->
+            <!-- Left Panel - Details Format -->
+            <div class="left-panel">
+                @{
+                    var firstItem = group.FirstOrDefault();
+                    var allCrfIds = group.Select(g => g.crf_id).Distinct();
+                    var allCrfTitles = group.Select(g => g.ASS_CRF_TITLE).Distinct();
+                    var allTaskIds = group.Select(g => g.TASK_ID).Distinct();
+                    var allTaskTitles = group.Select(g => g.TASK_TITLE).Distinct();
+                    var allDevelopers = group.Select(g => g.DEVELOPER_NAME).Distinct();
+                    var isVerified = group.Any(g => g.STATUS == 5);
+                    var verifiedPerson = group.FirstOrDefault(g => g.STATUS == 5)?.ASSIGNED_BY_NAME;
+                }
+
+
+                <div class="p-3 bg-white border rounded shadow-sm">
+                    <p><strong>CRF IDs : </strong> @string.Join(", ", allCrfIds)</p>
+                    <p><strong>CRF Titles : </strong> @string.Join(", ", allCrfTitles)</p>
+                    <p><strong>Task IDs : </strong> @string.Join(", ", allTaskIds)</p>
+                    <p><strong>Task Titles : </strong> @string.Join(", ", allTaskTitles)</p>
+                    <p><strong>Developer : </strong> @string.Join(", ", allDevelopers)</p>
+                    <p>
+                        <strong class="text-primary">Verified By : </strong>
+                        @if (isVerified)
+                        {
+                            <span class="text-primary fw-bold"> @verifiedPerson</span>
+                        }
+                        else
+                        {
+                            <span class="fw-bold">Not Verified</span>
+                        }
+                    </p>
+
+                    @* Ribbon shown only if verified *@
+                    <div class="ribbon-container">
+                        <div class="ribbon">
+                            Module Verified for QA
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Right Panel - Card Box -->
+            <div class="right-panel">
+                <label for="qaStart_@group.Key.module_id">QA Start Date</label>
+                <input type="date" class="form-control qa-start-date" id="qaStart_@group.Key.module_id" />
+
+                <label for="qaEnd_@group.Key.module_id">QA End Date</label>
+                <input type="date" class="form-control qa-end-date" id="qaEnd_@group.Key.module_id" />
+
+                <label for="qaDev_@group.Key.module_id">Assign to Developer</label>
+                <select class="form-select form-select-sm" id="Developer_@group.Key.module_id" name="Developer" required>
+                    <option value="">--- Select Developer ---</option>
+                    @foreach (var dev in ViewBag.DeveloperList as List<CRF_TRACKER.Models.SelectBrsTitle>)
+                    {
+                        <option value="@dev.Value">@dev.Text</option>
+                    }
+                </select>
+
+                <button class="verify-crf-btn mt-2 btn btn-outline-primary"
+                        data-moduleid="@group.Key.module_id"
+                        data-title="@group.Key.Module_Title">
+                    <i class="fa-solid fa-check"></i> Assign QA
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+
+

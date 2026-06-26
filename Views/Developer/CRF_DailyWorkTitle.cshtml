@@ -1,0 +1,167 @@
+﻿@model CRF_TRACKER.Models.CRFDailyWorkViewModel
+
+@{
+    ViewBag.Title = "CRF_DailyWorkTitle";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+
+    var todayText = DateTime.Now.ToString("dd-MMM-yyyy"); // e.g., 11 August 2025
+}
+
+<div class="card shadow-sm rounded mb-4">
+    <div class="card-body">
+        <div class="row align-items-end" style="margin-top: -60px;">
+            <!-- Project dropdown -->
+            <div class="col-md-3">
+                <label for="ProjectName" class="font-weight-bold">Project Name</label>
+                <!-- Project Dropdown -->
+                <select id="ProjectName" name="ProjectName" class="form-control mt-2">
+                    <option value="">-- Select Project --</option>
+                    @foreach (var item in Model.ModuleList)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Today date text -->
+            <div class="col-md-2 mt-4 text-center">
+                <div class="d-flex">
+                    <label class="font-weight-bold text-muted d-block mb-1">Today's Task</label>
+                    <div style="font-size: 1.2rem; color: red;">👇</div> <!-- Down arrow -->
+                </div>
+                <span id="loadTodayTasks" style="color: red; font-weight: bold; cursor: pointer; display: block;">
+                    @todayText
+                </span>
+            </div>
+
+            <!-- Start Date picker -->
+            <div class="col-md-2">
+                <label for="startDate" class="font-weight-bold">Start Date</label>
+                <input type="date" id="startDate" class="form-control form-control-sm" />
+            </div>
+
+            <!-- End Date picker -->
+            <div class="col-md-2">
+                <label for="endDate" class="font-weight-bold">End Date</label>
+                <input type="date" id="endDate" class="form-control form-control-sm" />
+            </div>
+
+            <!-- Search button -->
+            <div class="col-md-1 mt-4">
+                <label class="font-weight-bold d-block invisible">Label Placeholder</label> <!-- to align -->
+                <button id="searchByDate" class="btn btn-sm btn-primary" title="Search">
+                    🔍
+                </button>
+            </div>
+
+            <div class="col-md-2">
+                <label for="DelayedTasks" class="font-weight-bold">Delayed Tasks</label>
+                <!-- Delayed Tasks Dropdown -->
+                <select id="DelayedTasks" name="DelayedTasks" class="form-control mt-2">
+                    <option value="">-- Select Delayed Task --</option>
+                    @foreach (var item in Model.DelayedTasks)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="taskDetailsContainer"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // On project dropdown change
+        $('#ProjectName').change(function () {
+            var selectedCRFId = $(this).val();
+
+            if (selectedCRFId) {
+                loadTasks(selectedCRFId);
+            } else {
+                $('#taskDetailsContainer').empty();
+            }
+        });
+
+        // On clicking the styled today text
+        $('#loadTodayTasks').click(function () {
+            loadTasks("today");
+        });
+
+        // Shared AJAX loader
+        function loadTasks(crfId) {
+            $.ajax({
+                url: '@Url.Action("DailyWorkTask_title", "Developer")',
+                type: 'GET',
+                data: { crfId: crfId },
+                success: function (result) {
+                    $('#taskDetailsContainer').html(result).hide().fadeIn();
+                },
+                error: function (xhr, status, error) {
+                    alert("Error: " + xhr.status + " - " + xhr.responseText);
+                }
+            });
+        }
+    });
+</script>
+
+<script>
+    $('#searchByDate').click(function () {
+    const startDate = $('#startDate').val();
+    const endDate = $('#endDate').val();
+
+    if (!startDate || !endDate) {
+        alert("Please select both Start and End dates.");
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("SearchCRF_Task", "Developer")',
+        type: 'GET',
+        data: { startDate: startDate, endDate: endDate },
+        success: function (result) {
+            $('#taskDetailsContainer').html(result).hide().fadeIn();
+        },
+        error: function (xhr) {
+            alert("Error: " + xhr.status + " - " + xhr.responseText);
+        }
+    });
+});
+</script>
+
+<script>
+    $(document).ready(function () {
+    // Your existing code...
+
+    // New: on delayed task dropdown change
+    $('#DelayedTasks').change(function () {
+        var selectedTaskId = $(this).val();
+
+        if (!selectedTaskId) {
+            $('#taskDetailsContainer').empty();
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("DailyWorkTask_title", "Developer")',
+            type: 'GET',
+            data: { crfId: '', taskId: selectedTaskId }, // pass empty crfId and selected taskId
+            success: function (result) {
+                $('#taskDetailsContainer').html(result).hide().fadeIn();
+            },
+            error: function (xhr, status, error) {
+                alert("Error loading task details: " + xhr.status + " - " + xhr.responseText);
+            }
+        });
+    });
+});
+</script>
+
+
+
+
+

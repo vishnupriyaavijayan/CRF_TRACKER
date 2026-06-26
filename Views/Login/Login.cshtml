@@ -1,0 +1,161 @@
+﻿@{
+    ViewBag.Title = "Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRF Tracker - Login</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 40px 50px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            color: #333;
+        }
+
+        h1 {
+            font-family: 'Segoe UI Semibold', sans-serif;
+            font-size: 40px;
+            color: #2e5c42;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 25px;
+            color: #444;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            background: #f0f0f0;
+            border-radius: 8px;
+            padding: 0 12px;
+        }
+
+            .input-group i {
+                color: #999;
+                font-size: 14px;
+                margin-right: 8px;
+            }
+
+            .input-group input {
+                flex: 1;
+                border: none;
+                padding: 12px 10px;
+                background: transparent;
+                color: #333;
+                font-size: 14px;
+                outline: none;
+            }
+
+                .input-group input::placeholder {
+                    color: #888;
+                }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4e7e5b;
+            color: white;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+            button:hover {
+                background-color: #3c664a;
+                transform: scale(1.03);
+            }
+
+        /* Error Alert Style */
+        .error-alert {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            border: 1px solid #f5c6cb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        @@media (max-width: 480px) {
+            .login-container {
+                padding: 30px 25px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <img src="~/Scripts/Logo/c (9).png" height="90px" width="180px" alt="Logo" />
+
+        <h2>Login</h2>
+
+        @* Error Message Display logic remains consistent with your Controller *@
+        @if (TempData["Error"] != null)
+        {
+            <div class="error-alert">
+                <i class="fa fa-exclamation-circle"></i> @TempData["Error"]
+            </div>
+        }
+
+        <form action="@Url.Action("Login", "Login")" method="post">
+            <div class="input-group">
+                <i class="fa fa-user"></i>
+                <input type="text" name="Userid" placeholder="Username" required />
+            </div>
+            <div class="input-group">
+                <i class="fa fa-lock"></i>
+                <input type="password" name="PassWord" placeholder="Password" required />
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="footer">
+            © 2026 MAAFIN IT TEAM
+        </div>
+    </div>
+</body>
+</html>

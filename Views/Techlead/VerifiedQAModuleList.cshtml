@@ -1,0 +1,42 @@
+﻿@model List<CRF_TRACKER.Models.CRFQASummaryViewModel>
+
+@{
+    ViewBag.Title = "VerifiedQAModuleList";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+<h2>QA Verified CRFs</h2>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                @*<th>Module ID</th>*@
+                <th>CRF ID</th>
+                <th>CRF Title</th>
+                <th>QA Result</th>
+                <th>Status</th>
+                <th>QA Remarks</th>
+                <th>QA Verified Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var crf in Model)
+            {
+                <tr> @* Fixed property name *@
+                    <td>@crf.CRF_ID</td>
+                    <td>@crf.CRF_Title</td>
+                    <td>@crf.QA_Result</td>
+                    <td>@crf.Status</td>
+                    <td>@crf.QA_Remarks</td>
+                    <td>@crf.QA_Verified_Date?.ToString("dd-MMMM-yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No CRFs found.</p>
+}

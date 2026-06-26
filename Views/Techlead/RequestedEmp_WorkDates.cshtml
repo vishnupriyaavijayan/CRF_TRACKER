@@ -1,0 +1,396 @@
+﻿@{
+    ViewBag.Title = "RequestedEmp_WorkDates";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+@model IEnumerable<CRF_TRACKER.Models.DevDailyWorkRequest>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .table td, .table th {
+        padding: 0.75rem 1.25rem;
+        font-size: 14px;
+    }
+
+    table th {
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+    .table td {
+        font-size: 14px;
+    }
+
+    .table-responsive {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-semibold">Daily Work Updation Requests</h5>
+                <button class="btn btn-outline-primary"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#sideModal"
+                        aria-controls="sideModal"
+                        data-bs-backdrop="false">
+                    Show List
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Daily ID</th>
+                            <th scope="col">Employee ID</th>
+                            <th scope="col">Employee Name</th>
+                            <th scope="col">Request Date</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var empName = item.EmpName ?? "";
+                            var reason = item.ReasonForReq ?? "";
+                            var reqDate = item.DtOfReq?.ToString("dd-MMM-yyyy") ?? "";
+                            var dailyId = item.Daily_Id;
+
+                            <tr style="cursor: pointer;"
+                                data-empid="@item.EmpId"
+                                data-empname="@Html.AttributeEncode(empName)"
+                                data-reqdate="@reqDate"
+                                data-reason="@Html.AttributeEncode(reason)"
+                                data-dailyid="@dailyId"
+                                onclick="showDetails(this)">
+
+                                <td class="fw-bold">@dailyId</td>        <!-- ✅ Daily ID shown -->
+                                <td class="fw-bold">@item.EmpId</td>
+                                <td class="fw-bold">@empName</td>
+                                <td>@reqDate</td>
+                                <td><span class="text-primary">View</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsModalLabel">Request Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card border-light shadow-sm p-3 mb-3">
+                    <h6><strong>Employee ID:</strong> <span id="modalEmpId"></span></h6>
+                    <h6><strong>Employee Name:</strong> <span id="modalEmpName"></span></h6>
+                    <h6><strong>Request Date:</strong> <span id="modalReqDate"></span></h6>
+                    <h6><strong>Reason:</strong></h6>
+                    <p id="modalReason"></p>
+                </div>
+
+                <div class="mb-3">
+                    <label for="commentBox" class="form-label">Comment</label>
+                    <textarea id="commentBox" class="form-control" rows="3" placeholder="Write a comment..." required></textarea>
+                </div>
+
+                <input type="hidden" id="hiddenDailyId" name="dailyId" />
+
+                <div class="d-flex justify-content-between">
+                    <button class="btn btn-outline-danger" onclick="handleAction('reject')">Reject</button>
+                    <button class="btn btn-outline-success" onclick="handleAction('approve')">Approve</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Right Side Offcanvas Modal (50% Width, No Backdrop) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="sideModal"
+     aria-labelledby="sideModalLabel"
+     data-bs-backdrop="false"
+     style="width: 50%;">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="sideModalLabel">Status Lists</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" id="listTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="approved-tab" data-bs-toggle="tab"
+                        data-bs-target="#approved" type="button" role="tab">
+                    Approved List
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="rejected-tab" data-bs-toggle="tab"
+                        data-bs-target="#rejected" type="button" role="tab">
+                    Rejected List
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Approved -->
+            <div class="tab-pane fade show active" id="approved" role="tabpanel">
+                <h5 class="fw-semibold mb-2 text-success">✅ Approved Requests</h5>
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Daily ID</th>
+                                <th>Employee Name</th>
+                                <th>Date</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approvedList">
+                            <tr><td colspan="4" class="text-muted text-center">No data</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Rejected -->
+            <div class="tab-pane fade" id="rejected" role="tabpanel">
+                <h5 class="fw-semibold mb-2 text-danger">❌ Rejected Requests</h5>
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Daily ID</th>
+                                <th>Employee Name</th>
+                                <th>Date</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rejectedList">
+                            <tr><td colspan="4" class="text-muted text-center">No data</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    @*function showDetails(row) {
+        const $row = $(row);
+        const empId = $row.data('empid');
+        const empName = $row.data('empname');
+        const reqDate = $row.data('reqdate');
+        const reason = $row.data('reason');
+        const dailyId = $row.data('dailyid');
+
+        console.log("Loaded dailyId:", dailyId);
+
+        $('#modalEmpId').text(empId);
+        $('#modalEmpName').text(empName);
+        $('#modalReqDate').text(reqDate);
+        $('#modalReason').text(reason);
+        $('#hiddenDailyId').val(dailyId); // Set hidden field
+        $('#detailsModal').modal('show');
+    }
+
+    function handleAction(action) {
+    const dailyIdRaw = $('#hiddenDailyId').val();
+    const comment = $('#commentBox').val();
+    const dailyId = parseInt(dailyIdRaw);
+
+    if (isNaN(dailyId)) {
+        Swal.fire('Error', 'Invalid daily ID. Please try again.', 'error');
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("ReqDailyWork_ApprovSubmit", "Techlead")',
+        type: 'POST',
+        data: {
+            dailyId: dailyId,
+            comment: comment,
+            status: action
+        },
+        success: function (res) {
+            if (res === "success") {
+                $('#detailsModal').modal('hide');
+                Swal.fire({
+                    title: 'Success!',
+                    text: `Request has been ${action === 'approve' ? 'approved' : 'rejected'} successfully.`,
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    location.reload();
+                });
+            } else {
+                Swal.fire('Failed', 'Action failed on server.', 'error');
+            }
+        },
+        error: function () {
+            Swal.fire('Error', 'Something went wrong. Please try again.', 'error');
+        }
+    });
+}*@
+
+    function showDetails(row) {
+        const $row = $(row);
+        const empId = $row.data('empid');
+        const empName = $row.data('empname');
+        const reqDate = $row.data('reqdate');
+        const reason = $row.data('reason');
+        const dailyId = $row.data('dailyid');
+
+        console.log("Loaded dailyId:", dailyId);
+
+        $('#modalEmpId').text(empId);
+        $('#modalEmpName').text(empName);
+        $('#modalReqDate').text(reqDate);
+        $('#modalReason').text(reason);
+        $('#hiddenDailyId').val(dailyId); // Set hidden field
+
+        // 🟢 Show the Bootstrap 5 modal
+        const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+        modal.show();
+    }
+
+
+
+    function handleAction(action) {
+    const dailyIdRaw = $('#hiddenDailyId').val();
+    const comment = $('#commentBox').val().trim(); // Trim to ignore spaces
+    const dailyId = parseInt(dailyIdRaw);
+
+    // ✅ Comment validation
+    if (!comment) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Comment Required',
+            text: 'Please enter a comment before approving or rejecting.'
+        });
+        return; // Stop further execution
+    }
+
+    // ✅ Daily ID check (already in your code)
+    if (isNaN(dailyId)) {
+        Swal.fire('Error', 'Invalid daily ID. Please try again.', 'error');
+        return;
+    }
+
+    // ✅ Proceed with AJAX call
+    $.ajax({
+        url: '@Url.Action("ReqDailyWork_ApprovSubmit", "Techlead")',
+        type: 'POST',
+        data: {
+            dailyId: dailyId,
+            comment: comment,
+            status: action
+        },
+        success: function (res) {
+            if (res === "success") {
+                $('#detailsModal').modal('hide');
+                Swal.fire({
+                    title: 'Success!',
+                    text: `Request has been ${action === 'approve' ? 'approved' : 'rejected'} successfully.`,
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    location.reload();
+                });
+            } else {
+                Swal.fire('Failed', 'Action failed on server.', 'error');
+            }
+        },
+        error: function () {
+            Swal.fire('Error', 'Something went wrong. Please try again.', 'error');
+        }
+    });
+}
+
+</script>
+
+<script>
+$(document).ready(() => {
+  $(document).ready(() => {
+    console.log('DOM Ready - binding offcanvas event');
+
+    const sideModal = document.getElementById('sideModal');
+    if (sideModal) {
+        sideModal.addEventListener('shown.bs.offcanvas', function () {
+            console.log('Offcanvas opened');
+
+            if ($('#approvedList').data('loaded')) {
+                console.log('Already loaded');
+                return;
+            }
+
+            $.get('@Url.Action("GetDailyRequestApproval_Lists", "Techlead")', function (data) {
+                console.log('Response:', data);
+
+                if (!data.success) {
+                    console.log('Response not successful');
+                    return;
+                }
+
+                let ap = data.approved, rj = data.rejected;
+                const fmt = d => {
+                    if (!d) return '';
+                    // Expecting date string in "yyyy-MM-dd"
+                    const parts = d.split('-'); // ["yyyy", "MM", "dd"]
+                    if (parts.length === 3) {
+                        return `${parts[2]}-${parts[1]}-${parts[0]}`;  // Convert to "dd-MM-yyyy"
+                    }
+                    return d;  // fallback if not a string in expected format
+                };
+
+                const loadRows = (arr, tbodyId) => {
+                    const $tbody = $('#' + tbodyId);
+                    $tbody.empty();
+                    if (arr.length === 0) {
+                        $tbody.append('<tr><td colspan="4" class="text-muted text-center">No data</td></tr>');
+                    } else {
+                        arr.forEach(item => {
+                            $tbody.append(`<tr>
+                                <td>${item.Daily_Id}</td>
+                                <td>${item.EmpName}</td>
+                                 <td>${fmt(item.DtOfReqStr)}</td>
+                                <td>${item.ReasonForReq}</td>
+                            </tr>`);
+                        });
+                    }
+                };
+
+                loadRows(ap, 'approvedList');
+                loadRows(rj, 'rejectedList');
+                $('#approvedList').data('loaded', true);
+            }).fail(err => {
+                console.error("AJAX failed", err);
+            });
+        });
+    }
+});
+});
+</script>
+

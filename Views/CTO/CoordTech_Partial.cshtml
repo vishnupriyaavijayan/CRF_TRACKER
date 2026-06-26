@@ -1,0 +1,157 @@
+﻿@using CRF_TRACKER.Models
+@model IEnumerable<IGrouping<DateTime, CoordinatorDailyWorkItem>>
+
+<style>
+    .white-card {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+
+    .table-container {
+        max-height: 400px; /* Adjust based on your preference */
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 1;
+    }
+
+    /* existing styles */
+
+    .date-row {
+        background-color: #f1f1f1;
+        font-weight: bold;
+        /* remove left-align */
+        /* text-align: left; */
+    }
+
+        .date-row td {
+            text-align: center; /* center the colspan cell */
+        }
+
+    /*read more*/
+
+    .work-desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        max-height: 3em; /* 2 lines approx */
+        line-height: 1.5em;
+        word-break: break-word;
+        width: 300px; /* fixed width */
+    }
+
+        .work-desc.expanded {
+            display: block;
+            max-height: none;
+        }
+
+    .read-more-btn {
+        color: #007bff;
+        cursor: pointer;
+        display: inline-block;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="d-flex justify-content-end mb-2">
+    <button id="btnDownloadExcel" class="btn btn-success mb-2"><i class="fa-solid fa-file-excel"></i><span class="ms-2">Download</span></button>
+</div>
+
+<div class="white-card">
+    <div class="table-container">
+        <table class="table table-bordered" id="dailyWorkTable">
+            <thead>
+                <tr>
+                    @*<th>Work ID</th>*@
+                    <th>Work Name</th>
+                    <th>Work Date</th>
+                    @*<th>Date</th>*@
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th style="width: 300px;">Work Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var group in Model)
+                {
+                    <tr class="date-row">
+                        <td colspan="7">@group.Key.ToString("dd-MMMM-yyyy")</td>
+                    </tr>
+                    foreach (var item in group)
+                    {
+                        <tr>
+                            @*<td>@item.WorkId</td>*@
+                            <td>@item.WorkName</td>
+                            <td>@item.WorkDate.ToString("dd-MMM-yyyy")</td>
+                            @*<td>@item.WorkDate.ToString("dd-MMM-yyyy")</td>*@
+                            <td>@item.StartTime</td>
+                            <td>@item.EndTime</td>
+                            <td>
+                                <div class="work-desc">@item.WorkDescription</div>
+                                <span class="read-more-btn" style="display:none;" onclick="toggleDescription(this)">Read more</span>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('btnDownloadExcel').addEventListener('click', function () {
+        // Select the table element
+        var table = document.querySelector('#dailyWorkTable');
+
+        // Convert the table to a worksheet
+        var wb = XLSX.utils.book_new();
+        var ws = XLSX.utils.table_to_sheet(table);
+
+        XLSX.utils.book_append_sheet(wb, ws, "DailyWork");
+
+        // Export to Excel file
+        XLSX.writeFile(wb, 'DeveloperDailyWork.xlsx');
+    });
+</script>
+
+<script>
+    function toggleDescription(element) {
+        const desc = element.previousElementSibling; // .work-desc div
+        if (desc.classList.contains('expanded')) {
+            desc.classList.remove('expanded');
+            element.textContent = 'Read more';
+        } else {
+            desc.classList.add('expanded');
+            element.textContent = 'Read less';
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+        const descriptions = document.querySelectorAll('.work-desc');
+        descriptions.forEach(desc => {
+            const lineHeight = parseFloat(getComputedStyle(desc).lineHeight);
+            const maxHeight = lineHeight * 2;
+            if (desc.scrollHeight > maxHeight + 1) { // +1 for small tolerance
+                const btn = desc.nextElementSibling; // .read-more-btn span
+                if (btn) btn.style.display = 'inline-block';
+            }
+        });
+    });
+</script>
+
+

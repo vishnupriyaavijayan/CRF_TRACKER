@@ -1,0 +1,386 @@
+﻿
+@{
+    ViewBag.Title = "TODO_View";
+    Layout = "~/Views/Shared/CTO_LayoutPage.cshtml";
+}
+
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f2f4f8;
+        margin: 0;
+    }
+
+    .card {
+        max-width: 1100px;
+        margin: auto;
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 25px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    label {
+        margin-bottom: 6px;
+        color: #6c757d; /* Gray label */
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    input, textarea {
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        outline: none;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    .email-flex {
+        display: none; /* Hidden by default */
+        flex-direction: row;
+        gap: 20px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .form-group-checkbox {
+        display: flex;
+        align-items: center;
+        margin-top: 8px;
+    }
+
+        .form-group-checkbox input {
+            margin-right: 10px;
+        }
+
+    .button-group {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    button {
+        padding: 10px 20px;
+        border: none;
+        color: white;
+        background-color: #14532d; /* Dark Green */
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+        button:hover {
+            background-color: #0e3f22;
+        }
+
+    .remove-btn {
+        background-color: #b91c1c;
+    }
+
+        .remove-btn:hover {
+            background-color: #991b1b;
+        }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 30px;
+    }
+
+    th, td {
+        padding: 12px;
+        border: 1px solid #ddd;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    th {
+        background-color: #f5f5f5;
+        color: #333;
+    }
+
+    @@media (max-width: 600px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .button-group {
+            justify-content: center;
+        }
+    }
+
+    /*modal design for todo list*/
+    .modal-slide {
+        position: fixed;
+        top: 0;
+        right: -75vw;
+        width: 75vw;
+        height: 100%;
+        background: white;
+        box-shadow: -2px 0 10px rgba(0, 0, 0, 0.3);
+        transition: right 0.4s ease-in-out;
+        z-index: 1000;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+        .modal-slide.show {
+            right: 0;
+        }
+
+</style>
+
+
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>Add ToDo Item</h2>
+        <button onclick="openTodoModal()">ToDo List</button>
+    </div>
+    <form id="todoForm" method="post" action="/CTO/TODO_Submit">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="TODO_DATE" placeholder="DD-MM-YYYY"/>
+            </div>
+            <div class="form-group">
+                <label for="fromTime">From Time</label>
+                <input type="time" id="fromTime" name="FROM_TIME" />
+            </div>
+            <div class="form-group">
+                <label for="toTime">To Time</label>
+                <input type="time" id="toTime" name="TO_TIME" />
+            </div>
+            <div class="form-group">
+                <label for="venue">Venue</label>
+                <input type="text" id="venue" name="VENUE" />
+            </div>
+            <div class="form-group">
+                <label for="title">ToDo Title</label>
+                <input type="text" id="title" name="TODO_TITLE" />
+            </div>
+            <div class="form-group">
+                <label for="description">ToDo Description</label>
+                <textarea id="description" name="TODO_DESCR"></textarea>
+            </div>
+            <!-- Flex container for checkbox + email inputs -->
+            <div class="form-group-flex" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px;">
+
+                <!-- Checkbox -->
+                <div class="form-group-checkbox">
+                    <input type="checkbox" id="sendMail" style="transform: scale(1.5); margin-right: 10px;" name="SENT_MAIL" />
+                    <label for="sendMail">Send Email Notification</label>
+                </div>
+
+                <!-- Section that shows/hides, set up as flex -->
+                <div id="emailSection" class="email-flex">
+                    <div class="form-group">
+                        <label for="emailId">Enter Mail ID</label>
+                        <input type="email" id="emailId" placeholder="Enter recipient email" name="MAIL_ID" />
+                    </div>
+
+                    <div class="form-group" style="flex-grow: 1;">
+                        <label for="emailContent">Email Content</label>
+                        <textarea id="emailContent" rows="3" placeholder="Enter email content" name="MAIL_CONTENT"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button type="button" onclick="addTodo()">Add</button>
+        </div>
+
+        <table id="todoTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Venue</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Send Mail</th>
+                    <th>Mail ID</th> <!-- NEW -->
+                    <th>Mail Content</th> <!-- NEW -->
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="button-group">
+            <button type="submit">Save</button> <!-- instead of type="button" -->
+        </div>
+    </form>
+</div>
+
+<!-- Slide-in modal from the right -->
+<div id="todoModal" class="modal-slide">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeTodoModal()">×</span>
+        <h2 style="text-align:center;">ToDo List</h2>
+        <div id="todoListContainer">Loading...</div>
+    </div>
+</div>
+
+
+
+<script>
+    function addTodo() {
+        const date = document.getElementById('date').value;
+        const fromTime = document.getElementById('fromTime').value;
+        const toTime = document.getElementById('toTime').value;
+        const venue = document.getElementById('venue').value;
+        const title = document.getElementById('title').value;
+        const description = document.getElementById('description').value;
+        const sendMail = document.getElementById('sendMail').checked;
+        const mailId = document.getElementById('emailId').value;
+        const mailContent = document.getElementById('emailContent').value;
+
+        if (!date || !fromTime || !toTime || !venue || !title || !description) {
+            alert("Please fill all required fields.");
+            return;
+        }
+
+        // If checkbox is checked, validate mail fields
+        if (sendMail && (!mailId || !mailContent)) {
+            alert("Please enter Mail ID and Mail Content.");
+            return;
+        }
+
+        const table = document.getElementById("todoTable").getElementsByTagName('tbody')[0];
+        const rowIndex = table.rows.length;
+
+        const newRow = table.insertRow();
+        newRow.innerHTML = `
+        <td>${date}<input type="hidden" name="todos[${rowIndex}].TODO_DATE" value="${date}" /></td>
+        <td>${fromTime}<input type="hidden" name="todos[${rowIndex}].FROM_TIME" value="${fromTime}" /></td>
+        <td>${toTime}<input type="hidden" name="todos[${rowIndex}].TO_TIME" value="${toTime}" /></td>
+        <td>${venue}<input type="hidden" name="todos[${rowIndex}].VENUE" value="${venue}" /></td>
+        <td>${title}<input type="hidden" name="todos[${rowIndex}].TODO_TITLE" value="${title}" /></td>
+        <td>${description}<input type="hidden" name="todos[${rowIndex}].TODO_DESCR" value="${description}" /></td>
+        <td>${sendMail ? "Yes" : "No"}<input type="hidden" name="todos[${rowIndex}].SENT_MAIL" value="${sendMail}" /></td>
+        <td>${mailId}<input type="hidden" name="todos[${rowIndex}].MAIL_ID" value="${mailId}" /></td>
+        <td>${mailContent}<input type="hidden" name="todos[${rowIndex}].MAIL_CONTENT" value="${mailContent}" /></td>
+        <td><button class="remove-btn" onclick="removeRow(this)">Remove</button></td>
+    `;
+
+        document.getElementById("todoForm").reset();
+        document.getElementById("emailSection").style.display = 'none';
+    }
+
+
+    function removeRow(button) {
+        const row = button.parentNode.parentNode;
+        row.remove();
+    }
+
+    function saveTodos() {
+        const table = document.getElementById("todoTable").getElementsByTagName('tbody')[0];
+        const rows = table.rows;
+        const todos = [];
+
+        for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].cells;
+            todos.push({
+                date: cells[0].innerText,
+                fromTime: cells[1].innerText,
+                toTime: cells[2].innerText,
+                venue: cells[3].innerText,
+                title: cells[4].innerText,
+                description: cells[5].innerText,
+                sendMail: cells[6].innerText === "Yes"
+            });
+        }
+
+        console.log("Saved Todos:", todos);
+        alert("Todos saved! Check console for output.");
+    }
+</script>
+
+
+<script>
+    document.getElementById('sendMail').addEventListener('change', function () {
+        const emailSection = document.getElementById('emailSection');
+        emailSection.style.display = this.checked ? 'flex' : 'none';
+    });
+</script>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var successMessage = '@TempData["Success"]';
+            var errorMessage = '@TempData["Error"]';
+
+            if (successMessage && successMessage.trim() !== '') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    text: successMessage
+                });
+            } else if (errorMessage && errorMessage.trim() !== '') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: errorMessage
+                });
+            }
+        });
+    </script>
+}
+
+<script>
+    function openTodoModal() {
+        const modal = document.getElementById("todoModal");
+        modal.classList.add("show");
+
+        // Load partial view content via AJAX
+        fetch('/CTO/GetTodoList')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById("todoListContainer").innerHTML = html;
+            })
+            .catch(error => {
+                document.getElementById("todoListContainer").innerHTML = "<p>Error loading ToDo list.</p>";
+            });
+    }
+
+    function closeTodoModal() {
+        document.getElementById("todoModal").classList.remove("show");
+    }
+</script>
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,350 @@
+﻿@model List<CRF_TRACKER.Models.TaskDetails>
+
+<form id="dailyWorkForm">
+    <div class="card shadow-sm rounded mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">CRF Task Details</h5>
+                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                    <label class="btn btn-outline-warning">
+                        <input type="radio" name="DelayReason" value="Early Going" autocomplete="off" /> Early Going
+                    </label>
+                    <label class="btn btn-outline-secondary">
+                        <input type="radio" name="DelayReason" value="Movement" autocomplete="off" /> Movement
+                    </label>
+                    <label class="btn btn-outline-success">
+                        <input type="radio" name="DelayReason" value="Internal Meeting" autocomplete="off" /> Internal Meeting
+                    </label>
+                    <label class="btn btn-outline-danger">
+                        <input type="radio" name="DelayReason" value="Others" autocomplete="off" /> Others
+                    </label>
+                </div>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <table class="table table-bordered mt-3" id="taskDetailsTable">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Task ID</th>
+                            <th>Task Title</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Description</th>
+                            <th>Man Hours</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Updates</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var task = Model[i];
+                            <tr>
+                                <td>
+                                    @task.TaskId
+                                    <input type="hidden" name="Tasks[@i].TaskId" value="@task.TaskId" />
+                                </td>
+                                <td>@task.Title</td>
+                                <td>@task.StartDate</td>
+                                <td>@task.EndDate</td>
+                                <td>@task.Description</td>
+                                <td>@task.ManHours</td>
+                                <td><input type="time" name="Tasks[@i].StartTime" class="form-control" /></td>
+                                <td><input type="time" name="Tasks[@i].EndTime" class="form-control" /></td>
+                                <td>
+                                    <select name="Tasks[@i].Status" class="form-control">
+                                        <option value="">Choose</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="InProgress">In Progress</option>
+                                        <option value="Completed">Completed</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    @if (task.IsDelayed)
+                                    {
+                                        <span style="color: red;">&#9679; Delayed</span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: green;">&#9679; On Time</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-danger mt-3 mb-0">No tasks found for the selected CRF.</p>
+            }
+
+            <!-- Split layout into 2 columns below the table -->
+            <div class="row mt-4">
+                <!-- Left Column -->
+                <div class="col-md-7">
+                    <div class="form-group">
+                        <label for="TaskDescription"><strong>Task Description (Optional)</strong></label>
+                        <textarea class="form-control mt-2" name="TaskDescription" id="TaskDescription" rows="6" placeholder="Enter any additional task notes or descriptions..."></textarea>
+                    </div>
+
+                    @*<button type="button" id="calculateHoursBtn" class="btn btn-primary mt-3">Calculate Hours</button>
+
+                        <div class="mt-3">
+                            <strong>Total Worked Hours:</strong> <span id="totalHoursDisplay">0</span> hours
+                        </div>*@
+
+                    <!-- Dynamic Task Table for added tasks -->
+                    <div id="addedTasksContainer" class="mt-4" style="display: none;">
+                        <h6>Added Tasks:</h6>
+                        <table class="table table-bordered" id="addedTasksTable">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Task Title</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Status</th>
+                                    <th>Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-md-5">
+                    <button type="button" id="showAddTaskFormBtn" class="btn btn-outline-info mb-3">+ Add Task</button>
+
+                    <div id="addTaskCard" class="card shadow-sm p-3" style="display: none;">
+                        <h6 class="card-title">Add New Task</h6>
+                        <div class="form-group">
+                            <label>Task Title</label>
+                            <input type="text" id="newTaskTitle" class="form-control" placeholder="Enter task title" />
+                        </div>
+                        <div class="form-group">
+                            <label>Start Time</label>
+                            <input type="time" id="newStartTime" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>End Time</label>
+                            <input type="time" id="newEndTime" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="newStatus" class="form-control">
+                                <option value="">Choose</option>
+                                <option value="Pending">Pending</option>
+                                <option value="InProgress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Comments</label>
+                            <textarea id="newComments" class="form-control" rows="2" placeholder="Optional..."></textarea>
+                        </div>
+                        <button type="button" id="addTaskBtn" class="btn btn-success btn-sm mt-3">Add</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit button at the bottom -->
+            <input type="hidden" name="CrfId" value="@ViewBag.CrfId" />
+            <button type="submit" class="btn btn-success mt-4">Submit</button>
+        </div>
+    </div>
+</form>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        let addedTaskCount = 0;
+
+        // Toggle add task form
+        $('#showAddTaskFormBtn').click(function () {
+            $('#addTaskCard').slideToggle();
+        });
+
+        // Add task logic
+        $('#addTaskBtn').click(function () {
+            const title = $('#newTaskTitle').val().trim();
+            const startTime = $('#newStartTime').val();
+            const endTime = $('#newEndTime').val();
+            const status = $('#newStatus').val();
+            const comments = $('#newComments').val();
+
+            if (!title) {
+                Swal.fire("Validation Error", "Task title is required.", "warning");
+                return;
+            }
+
+            if (!startTime || !endTime || !status) {
+                Swal.fire("Validation Error", "Start time, end time, and status are required.", "warning");
+                return;
+            }
+
+            const start = parseTime(startTime);
+            const end = parseTime(endTime);
+            if (start >= end) {
+                Swal.fire("Validation Error", "Start time must be earlier than end time.", "warning");
+                return;
+            }
+
+            addedTaskCount++;
+            const newRow = `
+                <tr>
+                    <td>${addedTaskCount}</td>
+                    <td>${$('<div>').text(title).html()}</td>
+                    <td>${startTime}</td>
+                    <td>${endTime}</td>
+                    <td>${status}</td>
+                    <td>${$('<div>').text(comments).html()}</td>
+                </tr>
+            `;
+
+            const hiddenInputs = `
+                <input type="hidden" name="AdditionalTasks[${addedTaskCount - 1}].ADTaskTitle" value="${$('<div>').text(title).html()}" />
+                <input type="hidden" name="AdditionalTasks[${addedTaskCount - 1}].ADStartTime" value="${startTime}" />
+                <input type="hidden" name="AdditionalTasks[${addedTaskCount - 1}].ADEndTime" value="${endTime}" />
+                <input type="hidden" name="AdditionalTasks[${addedTaskCount - 1}].ADStatus" value="${status}" />
+                <input type="hidden" name="AdditionalTasks[${addedTaskCount - 1}].ADComments" value="${$('<div>').text(comments).html()}" />
+            `;
+            $('#dailyWorkForm').append(hiddenInputs);
+
+            $('#addedTasksTable tbody').append(newRow);
+            $('#addedTasksContainer').show();
+
+            // Reset form fields
+            $('#newTaskTitle, #newStartTime, #newEndTime, #newStatus, #newComments').val('');
+        });
+
+        // Calculate worked hours
+        $('#calculateHoursBtn').click(function () {
+            let totalMinutes = 0;
+
+            $('#taskDetailsTable tbody tr').each(function () {
+                const startTime = $(this).find('input[name*="StartTime"]').val();
+                const endTime = $(this).find('input[name*="EndTime"]').val();
+
+                if (startTime && endTime) {
+                    const start = parseTime(startTime);
+                    const end = parseTime(endTime);
+                    const diffMinutes = (end - start) / (1000 * 60);
+
+                    if (diffMinutes > 0) {
+                        totalMinutes += diffMinutes;
+                    }
+                }
+            });
+
+            // Include added tasks hours too
+            $('#addedTasksTable tbody tr').each(function () {
+                const startTime = $(this).children('td').eq(2).text();
+                const endTime = $(this).children('td').eq(3).text();
+
+                if (startTime && endTime) {
+                    const start = parseTime(startTime);
+                    const end = parseTime(endTime);
+                    const diffMinutes = (end - start) / (1000 * 60);
+
+                    if (diffMinutes > 0) {
+                        totalMinutes += diffMinutes;
+                    }
+                }
+            });
+
+            const totalHours = (totalMinutes / 60).toFixed(2);
+            $('#totalHoursDisplay').text(totalHours);
+        });
+
+        // Submit form
+        $('#dailyWorkForm').submit(function (e) {
+            e.preventDefault();
+
+            let isValid = true;
+            let errorMessage = "";
+
+            $('#taskDetailsTable tbody tr').each(function () {
+                const startTime = $(this).find('input[name*="StartTime"]').val();
+                const endTime = $(this).find('input[name*="EndTime"]').val();
+                const status = $(this).find('select[name*="Status"]').val();
+
+                if (!startTime || !endTime) {
+                    isValid = false;
+                    errorMessage = `Start time and end time are required`;
+                    return false;
+                }
+
+                const start = parseTime(startTime);
+                const end = parseTime(endTime);
+
+                if (start >= end) {
+                    isValid = false;
+                    errorMessage = `Start time must be earlier than end time`;
+                    return false;
+                }
+
+                if (!status) {
+                    isValid = false;
+                    errorMessage = `Please select status`;
+                    return false;
+                }
+            });
+
+            if (!isValid) {
+                Swal.fire("Validation Error", errorMessage, "warning");
+                return;
+            }
+
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Do you have any additional task?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "No, submit it!",
+                cancelButtonText: "Yes, Hold the form"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                       url: '@Url.Action("DailyWorkSubmit", "Developer")',
+                        type: 'POST',
+                        data: $(this).serialize(),
+                        success: function (response) {
+                            if (response.startsWith("success|")) {
+                                Swal.fire({
+                                    title: "Submitted!",
+                                    text: response.split('|')[1],
+                                    icon: "success"
+                                }).then(() => {
+                                    window.location.href = '@Url.Action("CRF_DailyWorkTitle", "Developer")';
+                                });
+                            } else if (response.startsWith("error|")) {
+                                Swal.fire("Error", response.split('|')[1], "error");
+                            } else {
+                                Swal.fire("Unexpected", "Unexpected response from server.", "warning");
+                            }
+                        },
+                        error: function () {
+                            Swal.fire("Error", "Something went wrong. Please try again.", "error");
+                        }
+                    });
+                }
+            });
+        });
+
+        // Utility: parse time string to Date object
+        function parseTime(timeStr) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            const date = new Date();
+            date.setHours(hours, minutes, 0, 0);
+            return date;
+        }
+    });
+</script>

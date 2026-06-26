@@ -1,0 +1,172 @@
+﻿@model List<CRF_TRACKER.Models.AssignCRF>
+@{
+    ViewBag.Title = "CompletedCRFList";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+    .arrow-badge {
+        position: relative;
+        background-color: #16610E;
+        color: #000;
+        padding: 15px 35px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+        clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    }
+
+    .task-id-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+
+@{
+    var groupedTasks = Model
+        .Where(x => Convert.ToInt32(x.TASK_STATUS) == 3)
+        .GroupBy(x => x.crf_id)
+        .ToList();
+}
+<h3>Completed CRF</h3>
+@if (groupedTasks.Any())
+{
+    foreach (var group in groupedTasks)
+    {
+        var crfId = group.Key;
+        var crfTitle = group.First().ASS_CRF_TITLE;
+        <div class="card mb-4 p-3 border mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center">
+                    <span class="arrow-badge text-white me-2 fs-5">Completed</span>
+                    <h5 class="fw-bold mb-0">CRF ID: @crfId</h5>
+                    <span class="ms-3 fw-bolder"> - </span>
+                    <h6 class="fw-bold mb-0 text-success ms-3 fs-5">CRF Title: @crfTitle</h6>
+                </div>
+            </div>
+
+            @foreach (var task in group.Select((value, index) => new { value, index }))
+            {
+                var item = task.value;
+                var number = task.index + 1;
+                <div class="border rounded p-3 mb-3 bg-light">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-dark me-2">@number.</span>
+                        <h6 class="mb-0 fw-bold">Task ID: @item.TASK_ID</h6>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4"><strong>Task Title:</strong> @item.TASK_TITLE</div>
+                        <div class="col-md-4 text-success"><strong>Completed Date:</strong> @(item.DEVCOMPLETE_DATE?.ToString("dd-MMM-yyyy"))</div>
+                        <div class="col-md-4"><strong>Assigned Date:</strong> @(item.ASSIGN_DATE?.ToString("dd-MMM-yyyy"))</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4"><strong>Completed By:</strong> @item.DEVCOMPLETE_NAME</div>
+                        <div class="col-md-4"><strong>Description:</strong> @item.TASK_DESCRIPTION</div>
+                        <div class="col-md-4"><strong>Completed Description:</strong> @item.COMPLETE_DESCR</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 text-danger"><strong>Assigned Start:</strong> @(item.START_DATE?.ToString("dd-MMM-yyyy"))</div>
+                        <div class="col-md-4 text-danger"><strong>Assigned End:</strong> @(item.END_DATE?.ToString("dd-MMM-yyyy"))</div>
+                    </div>
+                </div>
+            }
+            <!-- Button -->
+            <div>
+                <form method="post" action="@Url.Action("MarkCRFAsCompleted", "Developer")" onsubmit="return confirmCRFComplete(event)">
+                    <input type="hidden" name="crfId" value="@crfId" />
+                    <button type="submit" class="btn btn-outline-success">
+                        <i class="fa-solid fa-check"></i><span class="ms-2">CRF Completed</span>
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+    }
+}
+else
+{
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 50vh; margin-top: 80px;">
+        @*<div class="text-center p-4"
+            style="width: 500px; height: 50px; display: flex; flex-direction: column; justify-content: center;
+               background-color: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);">*@
+        <div>
+            <img src="https://www.multicliq.com/app/static/media/404.978c100e.gif"
+                 alt="No Data" style="width: 500px; height: 200px;" class="mb-3" />
+            @*<p class="text-success fs-5 mb-0 fw-semibold"><span class="text-danger fs-3 ms-5">Ooops!!!</span><span class="ms-2">No Completed CRF</span></p>*@
+        </div>
+        @*</div>*@
+    </div>
+
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function confirmCRFComplete(e) {
+        e.preventDefault();
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you want to mark this CRF as completed?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#16610E',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, mark as completed!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                e.target.closest("form").submit();
+            }
+        });
+
+        return false;
+    }
+</script>
+
+
+<script>
+    @if (TempData["Warning"] != null)
+    {
+        <text>
+            Swal.fire({
+                icon: 'warning',
+                title: 'Pending Tasks',
+                text: '@TempData["Warning"]'
+            });
+        </text>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <text>
+            Swal.fire({
+                icon: 'success',
+                title: 'Success',
+                text: '@TempData["Success"]'
+            });
+        </text>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <text>
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: '@TempData["Error"]'
+            });
+        </text>
+    }
+</script>
+
+
+
+

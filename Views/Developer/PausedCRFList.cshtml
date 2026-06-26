@@ -1,0 +1,206 @@
+﻿@model List<CRF_TRACKER.Models.AssignCRF>
+@{
+    ViewBag.Title = "PausedCRFList";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+    .arrow-badge {
+        position: relative;
+        background-color: #CB0404;
+        color: #000;
+        padding: 15px 35px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+        clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    }
+
+    .task-id-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+
+@*<div class="d-flex gap-3">
+        <div class="d-flex gap-3">
+            <a href="@Url.Action("AssignedPendingCRF", "Developer")" class="text-secondary fw-semibold" style="text-decoration: none;">
+                Pending CRF List
+            </a>
+            <span>|</span>
+            <a href="@Url.Action("StartedCRFList", "Developer")" class="text-warning fw-semibold" style="text-decoration: none;">
+                Started Task List
+            </a>
+            <span>|</span>
+            <a href="@Url.Action("CompletedCRFList", "Developer")" class="text-success fw-semibold" style="text-decoration: none;">
+                Completed Task List
+            </a>
+        </div>
+    </div>*@
+<h3>Paused CRF</h3>
+
+
+@if (Model != null && Model.Any(m => Convert.ToInt32(m.TASK_STATUS) == 2))
+{
+    foreach (var item in Model.Where(m => Convert.ToInt32(m.TASK_STATUS) == 2))
+    {
+        <div class="card mb-3 border rounded p-3 mt-2">
+            <!-- Title -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="task-id-header">
+                    <span class="arrow-badge text-white fs-5">Paused</span>
+                    <h5 class="fw-bold mb-0">Task ID: @item.TASK_ID</h5>
+                </div>
+            </div>
+
+            <!-- 1st Row -->
+            <div class="row mb-2">
+                <div class="col-md-4">
+                    <strong>Task Title:</strong> @item.TASK_TITLE
+                </div>
+                <div class="col-md-4">
+                    <strong>CRF Title:</strong> @item.ASS_CRF_TITLE
+                </div>
+                <div class="col-md-4">
+                    <strong>Description:</strong> @item.TASK_DESCRIPTION
+                </div>
+            </div>
+
+            <!-- 2nd Row -->
+            <div class="row mb-2">
+                <div class="col-md-4 text-primary">
+                    <strong>Paused Date:</strong> @(item.DEVPAUSE_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4">
+                    <strong>Paused By:</strong> @item.DEVPAUSE_NAME
+                </div>
+                <div class="col-md-4">
+                    <strong>Paused Description:</strong> @item.PAUSE_DESCR
+                </div>
+            </div>
+
+            <!-- 3rd Row -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>Assigned Date:</strong> @(item.ASSIGN_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4 text-danger">
+                    <strong>Assigned Start:</strong> @(item.START_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4 text-danger">
+                    <strong>Assigned End:</strong> @(item.END_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-outline-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#restartTaskModal"
+                        onclick="setRestartTaskId(@item.TASK_ID)">
+                    Restart
+                </button>
+
+                @*<button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#completeTaskModal" onclick="setCompleteTaskId(@item.TASK_ID)">Complete</button>*@
+            </div>
+        </div>
+    }
+}
+else
+{
+<div class="d-flex justify-content-center align-items-center" style="min-height: 50vh; margin-top: 80px;">
+    @*<div class="text-center p-4"
+        style="width: 500px; height: 50px; display: flex; flex-direction: column; justify-content: center;
+           background-color: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);">*@
+    <div>
+        <img src="https://www.multicliq.com/app/static/media/404.978c100e.gif"
+             alt="No Data" style="width: 500px; height: 200px;" class="mb-3" />
+    </div>
+    @*</div>*@
+</div>
+}
+
+<!-- Restart Task Modal -->
+<div class="modal fade" id="restartTaskModal" tabindex="-1" aria-labelledby="restartTaskLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="@Url.Action("Developer_Restart", "Developer")">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="restartTaskLabel">Restart Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="TaskId" id="restartTaskId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Restart Description</label>
+                        <textarea class="form-control" name="TaskDescription" rows="3" placeholder="Reason or notes for restarting..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Restart Date</label>
+                        <input type="date" class="form-control" name="StartDate" required />
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Restart Task</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    function setStartTaskId(taskId) {
+        document.getElementById("startTaskId").value = taskId;
+    }
+
+    function setCompleteTaskId(taskId) {
+        document.getElementById("completeTaskId").value = taskId;
+    }
+</script>
+
+<script>
+    function setRestartTaskId(taskId) {
+        document.getElementById("restartTaskId").value = taskId;
+    }
+</script>
+
+<!-- SweetAlert2 & Animate.css -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<script>
+    @if (TempData["RestartSuccess"] != null)
+    {
+        <text>
+            Swal.fire({
+                title: '🎉 Restart Successful!',
+                html: "<b>Task restarted successfully!</b><br>Let's get back to work 💪",
+                icon: 'success',
+                background: '#fff url(https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaDN3cnRzYWl6MXQzdjJqZHZndDZmNWNqZzFpYjV3anZndTZuZzh4cCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/xUPGcguWZHRC2HyBRS/giphy.gif) no-repeat right top",
+                backdrop: `
+                    rgba(0,0,123,0.4)
+                    url("https://i.gifer.com/7efs.gif")
+                    left top
+                    no-repeat
+                `,
+                showClass: {
+                    popup: 'animate__animated animate__jackInTheBox'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__zoomOutDown'
+                },
+                confirmButtonColor: '#4CAF50',
+                confirmButtonText: '🚀 Go!'
+            });
+        </text>
+    }
+</script>
+
+

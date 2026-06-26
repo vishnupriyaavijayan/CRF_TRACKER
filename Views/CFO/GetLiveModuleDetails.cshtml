@@ -1,0 +1,131 @@
+﻿
+@{
+    ViewBag.Title = "GetLiveModuleDetails";
+    Layout = "~/Views/Shared/CFO_Layout.cshtml";
+}
+
+@model IEnumerable<CRF_TRACKER.Models.ReleasedModuleDetails>
+
+<div class="card shadow-sm p-3 mt-3">
+    <h5 class="mb-3">Live Module Details</h5>
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Module ID</th>
+                    <th>Module Title</th>
+                    <th>Module Name</th>
+                    <th>UAT Sent Date</th>
+                    <th>Client UAT Date</th>
+                    <th>Prod Date</th>
+                    <th>Release Sent Date</th>
+                    <th>Release Verified Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ModuleId</td>
+                        <td>@item.ModuleTitle</td>
+                        <td>@item.ModuleName</td>
+                        <td>@(item.UatSentDate.HasValue ? item.UatSentDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
+                        <td>@(item.ClientUatDate.HasValue ? item.ClientUatDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
+                        <td>@(item.ProdDate.HasValue ? item.ProdDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
+                        <td>@(item.ReleaseSentDate.HasValue ? item.ReleaseSentDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
+                        <td>@(item.ReleaseVerificationDate.HasValue ? item.ReleaseVerificationDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
+                        <td>
+                            @{
+                                string statusText = "";
+                                string statusClass = "";
+
+                                if (item.UATStatus == "5" && item.ProdStatus == "3" && item.MasterStatus == "31")
+                                {
+                                    statusText = "Live";
+                                    statusClass = "text-success fw-bold";
+                                }
+                                else if (item.UATStatus == "6" && item.ProdStatus == "4" && item.MasterStatus == "32")
+                                {
+                                    statusText = "Live & Close";
+                                    statusClass = "text-danger fw-bold"; // 🔴 red
+                                }
+                                else
+                                {
+                                    statusText = "Unknown";
+                                    statusClass = "text-muted";
+                                }
+                            }
+                            <span class="@statusClass">@statusText</span>
+                        </td>
+                        <td>
+                            @if (item.UATStatus == "5" && item.ProdStatus == "3" && item.MasterStatus == "31")
+                            {
+                                <button type="button" class="btn btn-link text-danger verify-btn" data-id="@item.ModuleId">
+                                    <i class="fa-solid fa-circle-xmark"></i> Close
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="text-Primary fw-bold">Closed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning">No live module details found.</div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).on("click", ".verify-btn", function () {
+    var button = $(this); // store clicked button reference
+    var moduleId = button.data("id");
+    var moduleName = button.closest("tr").find("td:nth-child(3)").text(); // Module Name
+
+    Swal.fire({
+        title: "Are you sure?",
+        html: "Do you want to <b>close the CRF</b> for module <span class='text-primary'>" + moduleName + "</span>?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, close it",
+        cancelButtonText: "Cancel"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: '@Url.Action("MarkCRFForModuleClose", "CFO")',
+                type: "POST",
+                data: { moduleId: moduleId },
+                success: function (response) {
+                    Swal.fire("Closed!", "The CRF for " + moduleName + " has been closed.", "success")
+                        .then(() => {
+                            // ✅ remove the Close button immediately
+                            button.remove();
+
+                            // ✅ reload the page after success
+                            location.reload();
+                        });
+                },
+                error: function () {
+                    Swal.fire("Error", "Something went wrong while closing the CRF.", "error");
+                }
+            });
+        }
+    });
+});
+    </script>
+}
+

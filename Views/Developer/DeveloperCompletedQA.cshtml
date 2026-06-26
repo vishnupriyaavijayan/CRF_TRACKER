@@ -1,0 +1,435 @@
+﻿@model List<CRF_TRACKER.Models.QADetailDto>
+@{
+    ViewBag.Title = "DeveloperCompletedQA";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<style>
+    .arrow-badge {
+        position: relative;
+        background-color: #16610E;
+        color: #000;
+        padding: 15px 35px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+        clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    }
+
+    .task-id-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .qa-stamp {
+        display: inline-block;
+        padding: 5px 15px;
+        border: 3px solid;
+        font-weight: bold;
+        font-size: 18px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        transform: rotate(-2deg);
+        font-family: 'Impact', 'Arial Black', sans-serif;
+    }
+
+    .stamp-pass {
+        color: #0f5132; /* Dark green */
+        border-color: #0f5132;
+    }
+
+    .stamp-fail {
+        color: #b02a37; /* Dark red */
+        border-color: #b02a37;
+    }
+
+    .stamp-NA {
+        color: #6c757d; /* Dark red */
+        border-color: #6c757d;
+    }
+</style>
+
+@{
+    var groupedTasks = Model
+    .Where(x => Convert.ToInt32(x.QA_Status) == 2)
+    .GroupBy(x => x.Module_Id)
+    .ToList();
+}
+<h3>Completed QA</h3>
+
+@if (groupedTasks.Any())
+{
+    foreach (var group in groupedTasks)
+    {
+        var moduleId = group.First().Module_Id;
+        <div class="card mb-4 p-3 border mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center">
+                    <span class="arrow-badge text-white me-2 fs-5">QA Completed</span>
+                    <h6 class="fw-bold mb-0 text-success ms-3 fs-5">Module Id: @moduleId</h6>
+                </div>
+            </div>
+
+            @foreach (var task in group
+    .GroupBy(x => x.CRF_ID)       // group by CRF
+    .Select(g => g.First())       // take only one per CRF
+    .Select((value, index) => new { value, index }))
+            {
+                var item = task.value;
+                var number = task.index + 1;
+                <div class="border rounded p-3 mb-3 bg-light">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-dark me-2">@number.</span>
+                        <h6 class="mb-0 fw-bold">CRF ID: @item.CRF_ID</h6>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4"><strong>CRF ID:</strong> @item.CRF_ID</div>
+                        <div class="col-md-4 text-success"><strong>Assigned Date :</strong> @(item.QA_Assigned_Date.ToString("dd-MMM-yyyy"))</div>
+                        <div class="col-md-4"><strong>Assigned QA Start :</strong> @(item.QA_StartDate.ToString("dd-MMM-yyyy"))</div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-4 text-danger"><strong>Assigned QA End:</strong> @(item.QA_EndDate.ToString("dd-MMM-yyyy"))</div>
+                        <div class="col-md-4 text-primary"><strong>Testing started :</strong> @(item.Dev_QAStart.ToString("dd-MMM-yyyy"))</div>
+                        <div class="col-md-4 text-success"><strong>Testing Completed :</strong> @(item.Dev_QACompl.ToString("dd-MMM-yyyy"))</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 text-danger"><strong>Completed By:</strong> @item.QA_Assign_To</div>
+                        <div class="col-md-4"><strong>QA Test Case :</strong> @item.TEST_CASE</div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-4"><strong>QA Expected Result :</strong> @item.EXPECTED_RESULT</div>
+                    </div>
+
+                    <hr class="my-3" /> <!-- Separation line -->
+                    <div class="row">
+                        <div class="col-md-4 mt-3">
+                            <strong>QA Result :</strong>
+                            @{
+                                var result = item.QA_Result?.Trim().ToUpper();
+                                var qaClass = result == "PASS" ? "stamp-pass"
+                                            : result == "FAIL" ? "stamp-fail"
+                                            : "stamp-NA";
+                                var displayText = string.IsNullOrEmpty(result) ? "N/A" : result;
+                            }
+                            <span class="qa-stamp @qaClass">@displayText</span>
+                        </div>
+
+                        <div class="col-md-4 text-primary"><strong>QA Actual Result :</strong> @item.QA_Completion_Description</div>
+
+                        <div class="col-md-4 text-danger"><strong>QA Bugs : </strong>@item.QA_Bug_result</div>
+
+                        <div class="col-md-4">
+                            @*<button class="btn btn-outline-primary mt-3 create-test-summary-btn"
+                                data-module-id="@item.Module_Id"
+                                data-crf-id="@item.CRF_ID">
+                            Create Test Summary
+                        </button>*@
+
+                            <button class="btn btn-outline-primary mt-3 view-test-summary-btn" data-moduleid="@item.Module_Id" data-crfid="@item.CRF_ID">
+                                <i class="fa fa-eye"></i>  Test Summary
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+
+            }
+
+            <!-- Button -->
+            <div>
+                <form method="post" action="@Url.Action("Mark_QACompleted", "Developer")" class="qa-complete-form">
+                    @*<form method="post" action="@Url.Action("Mark_QACompleted", "Developer")" class="qa-complete-form">*@
+                    @for (int i = 0; i < group.Count(); i++)
+                    {
+                        <input type="hidden" name="qaDetails[@i].CRF_ID" value="@group.ElementAt(i).CRF_ID" />
+                    }
+                    <input type="hidden" name="moduleId" value="@moduleId" />
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa-solid fa-check"></i><span class="ms-2">QA Completed</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+}
+else
+{
+    if (!Model.Any())
+    {
+        <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 50vh; margin-top: 50px;">
+            <img src="https://cdn1.iconfinder.com/data/icons/empty-states-bzzricon-illo/4000/404-04-512.png" style="max-width: 900px; height:400px;">
+            @*<div>
+                <h2 class="text-success fw-bold mb-3">😕 Oops!</h2>
+                <p class="text-success fs-5 mb-0">No Completed QA CRF Found</p>
+            </div>*@
+        </div>
+
+    }
+}
+
+
+<!-- Modal -->
+<div class="modal fade" id="testSummaryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Test Summary</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="testSummaryContent">
+                <!-- AJAX-loaded HTML goes here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadPdfBtn">Download PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    document.getElementById("downloadPdfBtn").addEventListener("click", function (e) {
+        e.preventDefault();
+
+        const form = this.closest("form");
+        if (!form) {
+            console.error("Form element not found");
+            return;
+        }
+
+        const moduleId = form.querySelector("input[name='moduleId']")?.value || "";
+
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you want to mark QA completed for <strong>Module ID: ${moduleId}</strong>?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#16610E',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, mark as completed!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const formData = new FormData(form);
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(response => {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: response.message
+                            }).then(() => {
+                                const element = document.getElementById('testSummaryContent');
+
+                                if (element) {
+                                    const opt = {
+                                        margin: [10, 10, 10, 10],
+                                        filename: 'TestSummary.pdf',
+                                        image: {
+                                            type: 'jpeg',
+                                            quality: 0.4      
+                                        },
+                                        html2canvas: {
+                                            scale: 0.8,        
+                                            useCORS: true,
+                                            allowTaint: false,
+                                            logging: false
+                                        },
+                                        jsPDF: {
+                                            unit: 'mm',
+                                            format: 'a4',
+                                            orientation: 'portrait',
+                                            compress: true      
+                                        },
+                                        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                                    };
+
+                                    html2pdf().set(opt).from(element).save().then(() => {
+                                        location.reload();
+                                    });
+
+                                } else {
+                                    console.error('Element not found for PDF generation');
+                                    location.reload();
+                                }
+                            });
+
+                        } else {
+                            let pendingHtml = "";
+                            if (response.pendingIds && response.pendingIds.length > 0) {
+                                pendingHtml = `<br/><strong>Pending CRF IDs:</strong><br/>` + response.pendingIds.join(", ");
+                            }
+
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'QA Incomplete',
+                                html: `<div style="font-weight:bold; color:#a94442;">${response.message}</div>${pendingHtml}`,
+                                confirmButtonColor: '#d33'
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An unexpected error occurred.'
+                        });
+                    });
+            }
+        });
+    });
+</script>
+
+
+@*Test Summary view*@
+
+<script>
+    $(document).on("click", ".view-test-summary-btn", function () {
+        var moduleId = $(this).data("moduleid");
+        var crfId = $(this).data("crfid");
+
+        $.ajax({
+          url: '@Url.Action("View_TestSummDev", "Developer")',
+            type: 'GET',
+            data: { moduleId: moduleId, crfId: crfId },
+            success: function (result) {
+                $("#testSummaryContent").html(result);
+                $("#testSummaryModal").modal("show");
+            },
+            error: function () {
+                Swal.fire("Error", "Unable to load test summary.", "error");
+            }
+        });
+    });
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+@*pdf download*@
+<script>
+    document.getElementById("downloadPdfBtn").addEventListener("click", function () {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+
+        // Helper function to render element to canvas and add as JPEG
+        function addElementToPDF(element, isFirstPage) {
+            return html2canvas(element, {
+                scale: 1.8,             // Lower scale = smaller canvas
+                useCORS: true,
+                allowTaint: false,
+                logging: false
+            }).then(canvas => {
+                const imgData = canvas.toDataURL("image/jpeg", 0.55);  // JPEG with 55% quality
+                const imgProps = pdf.getImageProperties(imgData);
+                const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+                if (!isFirstPage) {
+                    pdf.addPage();
+                }
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, imgHeight);
+            });
+        }
+
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+
+        if (!page1 || !page2) {
+            alert('Page containers not found! Make sure #page1 and #page2 exist.');
+            return;
+        }
+
+        addElementToPDF(page1, true)
+            .then(() => addElementToPDF(page2, false))
+            .then(() => {
+                pdf.save("Test Summary.pdf");
+            })
+            .catch(err => {
+                console.error('Error generating PDF', err);
+            });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".qa-complete-form").forEach(form => {
+            form.addEventListener("submit", function (e) {
+                e.preventDefault(); // Prevent default form submission
+
+                const moduleId = form.querySelector("input[name='moduleId']")?.value || "";
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    html: `Do you want to mark QA completed for <strong>Module ID: ${moduleId}</strong>?`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#16610E',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, mark as completed!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const formData = new FormData(form);
+
+                        fetch(form.action, {
+                            method: 'POST',
+                            body: formData
+                        })
+                            .then(response => response.json())
+                            .then(response => {
+                                if (response.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success',
+                                        text: response.message
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    let pendingHtml = "";
+                                    if (response.pendingIds && response.pendingIds.length > 0) {
+                                        pendingHtml = `<br/><strong>Pending CRF IDs:</strong><br/>` + response.pendingIds.join(", ");
+                                    }
+
+                                    Swal.fire({
+                                        icon: 'warning',
+                                        title: 'QA Incomplete',
+                                        html: `<div style="font-weight:bold; color:#a94442;">${response.message}</div>${pendingHtml}`,
+                                        confirmButtonColor: '#d33'
+                                    });
+                                }
+                            })
+                            .catch(() => {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'An unexpected error occurred.'
+                                });
+                            });
+                    }
+                });
+            });
+        });
+    });
+</script>
+
+
+

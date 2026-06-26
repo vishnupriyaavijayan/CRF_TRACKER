@@ -1,0 +1,43 @@
+﻿@model List<System.Web.Mvc.SelectListItem>
+
+@{
+    ViewBag.Title = "Returned CRF - CEO";
+    Layout = "~/Views/Shared/CEO_Layout.cshtml";
+}
+
+<h4 class="mb-3">Returned CRF</h4>
+
+<select id="moduleSelect" class="form-select mb-3">
+    <option value="">-- Select Project --</option>
+    @foreach (var item in Model)
+    {
+        <option value="@item.Value">@item.Text</option>
+    }
+</select>
+
+<hr />
+
+<div id="editReturnedCRF">
+    <span class="text-muted">Select a project to view details</span>
+</div>
+
+<script>
+    document.getElementById("moduleSelect").addEventListener("change", function () {
+
+        var moduleId = this.value;
+        var container = document.getElementById("editReturnedCRF");
+
+        if (!moduleId) {
+            container.innerHTML = "<span class='text-muted'>Select a project</span>";
+            return;
+        }
+
+        container.innerHTML = "<span class='text-muted'>Loading...</span>";
+
+        fetch('/CEO/EditReturnedCRF?moduleId=' + moduleId)
+            .then(res => res.text())
+            .then(html => container.innerHTML = html)
+            .catch(() => container.innerHTML =
+                "<div class='text-danger'>Error loading data</div>");
+    });
+</script>

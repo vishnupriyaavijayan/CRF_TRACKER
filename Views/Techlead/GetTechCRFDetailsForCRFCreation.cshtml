@@ -1,0 +1,392 @@
+﻿@model List<CRF_TRACKER.Models.BRSViewModel>
+
+<style>
+    .card-box {
+        position: relative;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        text-align: center;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+
+        .card-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            width: 100%;
+            background-color: #ccc; /* default, will be overridden by color classes */
+        }
+
+    /* Add color variants using ::before override */
+    .color-requested::before {
+        background-color: #f15a5a;
+    }
+
+    .color-bh::before {
+        background-color: #A4B465;
+    }
+
+    .color-coord::before {
+        background-color: #90b2e8;
+    }
+
+    .color-tech::before {
+        background-color: #db88a0;
+    }
+
+    .color-cfo::before {
+        background-color: #b38600;
+    }
+
+    .color-ceo::before {
+        background-color: #cc1282;
+    }
+
+
+    .card-title {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .card-subtitle {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 12px;
+    }
+
+    .card-icon {
+        width: 50px;
+        height: 50px;
+        margin: 10px auto 0;
+    }
+
+    .color-requested {
+        border-color: #f15a5a;
+    }
+
+    .color-bh {
+        border-color: #A4B465;
+    }
+
+    .color-coord {
+        border-color: #90b2e8;
+    }
+
+    .color-tech {
+        border-color: #db88a0;
+    }
+
+    .color-cfo {
+        border-color: #b38600; /* Dark yellow */
+    }
+
+    .color-ceo {
+        border-color: #cc1282; /* Pink/magenta */
+    }
+
+
+    .card-box {
+        position: relative;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        border: 2px solid transparent;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .ribbon-wrapper {
+        position: relative;
+        margin-top: 20px;
+        height: 40px;
+    }
+
+    .ribbon {
+        position: relative;
+        background: #4CAF50;
+        color: white;
+        padding: 10px 30px;
+        font-weight: bold;
+        display: inline-block;
+        font-size: 14px;
+        z-index: 1;
+    }
+
+        .ribbon:before,
+        .ribbon:after {
+            content: "";
+            position: absolute;
+            top: 0;
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            width: 0;
+        }
+
+        .ribbon:before {
+            left: -20px;
+            border-right: 20px solid #4CAF50;
+        }
+
+        .ribbon:after {
+            right: -20px;
+            border-left: 20px solid #4CAF50;
+        }
+
+        .ribbon.approved-red {
+            background: #e74c3c; /* red background */
+        }
+
+            .ribbon.approved-red:before {
+                border-right: 20px solid #e74c3c;
+            }
+
+            .ribbon.approved-red:after {
+                border-left: 20px solid #e74c3c;
+            }
+
+    @@keyframes zoomInOut {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    .ribbon {
+        animation: zoomInOut 1s infinite;
+    }
+        /* ORANGE */
+        .ribbon.approved-orange {
+            background: #fd7e14;
+        }
+
+            .ribbon.approved-orange:before {
+                border-right: 20px solid #fd7e14;
+            }
+
+            .ribbon.approved-orange:after {
+                border-left: 20px solid #fd7e14;
+            }
+
+        /* YELLOW */
+        .ribbon.approved-yellow {
+            background: #ffc107;
+            color: #000; /* better text contrast */
+        }
+
+            .ribbon.approved-yellow:before {
+                border-right: 20px solid #ffc107;
+            }
+
+            .ribbon.approved-yellow:after {
+                border-left: 20px solid #ffc107;
+            }
+
+        /* LIGHT GREEN */
+        .ribbon.approved-lightgreen {
+            background: #84cc16;
+        }
+
+            .ribbon.approved-lightgreen:before {
+                border-right: 20px solid #84cc16;
+            }
+
+            .ribbon.approved-lightgreen:after {
+                border-left: 20px solid #84cc16;
+            }
+
+        /* GREEN (explicit, though your default already is green) */
+        .ribbon.approved-green {
+            background: #4CAF50;
+        }
+
+            .ribbon.approved-green:before {
+                border-right: 20px solid #4CAF50;
+            }
+
+            .ribbon.approved-green:after {
+                border-left: 20px solid #4CAF50;
+            }
+
+</style>
+
+
+@if (Model != null && Model.Any())
+{
+    foreach (var item in Model)
+    {
+        <div class="card p-3 mb-4 shadow-sm border border-dark">
+            <div class="row">
+                <div class="col-md-6 mb-2">
+                    <strong>Module ID :</strong> @item.Module_Id
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Module Name :</strong> @item.ModuleName
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Module Type :</strong> @item.ModuleType
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Assigned Title :</strong> @item.ASS_CRF_TITLE
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Priority :</strong> @item.Priority
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Expected Date :</strong> @(item.ExpectedDate?.ToShortDateString() ?? "-")
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Submitted Date :</strong> @item.SubmittedDate.ToString("dd-MMM-yyyy")
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Description :</strong> @item.RequirementDesc
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <!-- Requested By -->
+            <div class="col-md-6">
+                <div class="card-box color-requested">
+                    <div class="card-title text-danger">Requested By</div>
+                    <div class="card-subtitle fw-bolder">@item.SubmittedBy_Name</div>
+                    <div class="card-subtitle mt-1">Date: @item.SubmittedDate</div>
+                    @if (!string.IsNullOrEmpty(item.FilePath))
+                    {
+                        <a href="@Url.Action("ViewCRFFile", "Techlead", new { moduleId = item.Module_Id })"
+                           class="btn btn-sm btn-primary mt-2"
+                           target="_blank"
+                           title="View File">
+                            <i class="bi bi-eye"></i> View File
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No File</span>
+                    }
+                </div>
+            </div>
+
+            <!-- BH Recommendation -->
+            <div class="col-md-6">
+                <div class="card-box color-bh">
+                    <div class="card-title text-success">Department Head</div>
+                    <div class="card-subtitle text-sucess fw-bolder">@item.BH_Name</div>
+                    <div class="card-subtitle mt-1">
+                        Date: @(DateTime.TryParse(item.BHRecomDate?.ToString(), out var bhDate)
+                                    ? bhDate.ToString("dd-MMM-yyyy")
+                                    : "")
+                    </div>
+                    <div class="card-subtitle mt-1">Remarks: @item.BHRemarks</div>
+                    <div class="ribbon-wrapper">
+                        <div class="ribbon approved-lightgreen ">RECOMMENDED</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coordinator Recommendation -->
+            <div class="col-md-6">
+                <div class="card-box color-coord">
+                    <div class="card-title text-primary">IT Coordinator</div>
+                    <div class="card-subtitle fw-bolder">@item.Coord_Name</div>
+                    <div class="card-subtitle mt-1">
+                        Date: @(DateTime.TryParse(item.CoorRecomDate?.ToString(), out var coorDate)
+                                    ? coorDate.ToString("dd-MMM-yyyy")
+                                    : "")
+                    </div>
+                    <div class="card-subtitle mt-1">Remarks: @item.Coord_Remarks</div>
+                    <div class="ribbon-wrapper">
+                        <div class="ribbon approved-lightgreen ">RECOMMENDED</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Techlead Recommendation -->
+            <div class="col-md-6">
+                <div class="card-box color-tech">
+                    <div class="card-title" style="color: #804e71;">Tech Lead</div>
+                    <div class="card-subtitle fw-bolder">@item.Tech_Name</div>
+                    <div class="card-subtitle mt-1">
+                        Date: @(DateTime.TryParse(item.TechRecomDate?.ToString(), out var techDate)
+                                    ? techDate.ToString("dd-MMM-yyyy")
+                                    : "")
+                    </div>
+                    <div class="card-subtitle mt-1">Remarks: @item.Tech_Remarks</div>
+                    <div class="ribbon-wrapper">
+                        <div class="ribbon approved-lightgreen ">RECOMMENDED</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CFO Approval -->
+            <div class="col-md-6">
+                <div class="card-box color-cfo">
+                    <div class="card-title" style="color: #a3811a;">Chief Financial Officer</div>
+                    <div class="card-subtitle fw-bolder">@item.CFO_Name</div>
+                    <div class="card-subtitle mt-1">
+                        Date: @(DateTime.TryParse(item.CfoApprovDate?.ToString(), out var cfoDate)
+                                    ? cfoDate.ToString("dd-MMM-yyyy")
+                                    : "")
+                    </div>
+                    <div class="card-subtitle mt-1">Remarks: @item.Cfo_Remarks</div>
+                    <div class="ribbon-wrapper">
+                        <div class="ribbon approved-lightgreen ">Recommended</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CEO Approval -->
+            <div class="col-md-6">
+                <div class="card-box color-ceo">
+                    <div class="card-title" style="color: #cc1282;">Chief Executive Officer</div>
+                    <div class="card-subtitle fw-bolder">@item.CEO_Name</div>
+                    <div class="card-subtitle mt-1">
+                        Date: @(DateTime.TryParse(item.CeoApprovDate?.ToString(), out var ceoDate)
+                                    ? ceoDate.ToString("dd-MMM-yyyy")
+                                    : "")
+                    </div>
+                    <div class="card-subtitle mt-1">Remarks: @item.Ceo_Remarks</div>
+                    <div class="ribbon-wrapper">
+                        <div class="ribbon">APPROVED</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        $(".recommend-toggle").click(function () {
+            var targetId = $(this).data("target");
+            $(targetId).slideToggle("fast");
+
+            // Rotate arrow
+            $(this).find(".arrow-icon").toggleClass("rotate-down");
+        });
+    });
+
+</script>
+
+<!-- Bootstrap Icons CDN -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+
+
+
+
+

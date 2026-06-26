@@ -1,0 +1,454 @@
+﻿@{
+    ViewBag.Title = "CreateCRF";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+<!--<div>-->
+<!-- Option 1: Use a link styled like a button -->
+<!--<a href="@Url.Action("AssignedCRFDetails", "Techlead")" class="btn btn-warning">Assigned Details</a>
+</div>-->
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <!-- LEFT: CRF Form -->
+        <div class="col-md-6" id="crfFormCard">
+            <div class="card shadow-sm p-4 rounded-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">CRF Creation</h5>
+                    <a href="@Url.Action("CreatedCRFList", "Techlead")" class="btn btn-outline-success">CRF List</a>
+                </div>
+                @using (Html.BeginForm("SubmitCreatedCRF", "Techlead", FormMethod.Post, new { enctype = "multipart/form-data", @id = "crfForm" }))
+                {
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="CRF_ID" class="form-label">Module Title</label>
+                            <select class="form-select form-select-sm" id="CRF_ID" required onchange="setModuleValues(this)">
+                                <option value="">--- Select CRF Title ---</option>
+                                @foreach (var item in ViewBag.CRFTitles as List<SelectListItem>)
+                                {
+                                    <option value="@item.Value" data-title="@item.Text">@item.Text</option>
+                                }
+                            </select>
+
+                            <!-- 🔻 ADD THESE HERE -->
+                            <input type="hidden" id="module_id" name="module_id" />
+                            <input type="hidden" id="module_title" name="module_title" />
+                        </div>
+
+                       
+                        <div class="col-md-6">
+                            <label for="AssignCrfTitle" class="form-label">Assign CRF Title</label>
+                            <input type="text" class="form-control form-control-sm" name="ASS_CRF_TITLE" id="AssignCrfTitle" placeholder="Enter Title" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="devStart" class="form-label">Development Start</label>
+                            <input type="date" class="form-control form-control-sm" name="DEV_START" id="devStart">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="devEnd" class="form-label">Development End</label>
+                            <input type="date" class="form-control form-control-sm" name="DEV_END" id="devEnd">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="qaStart" class="form-label">QA Start</label>
+                            <input type="date" class="form-control form-control-sm" name="QA_START" id="qaStart">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="qaEnd" class="form-label">QA End</label>
+                            <input type="date" class="form-control form-control-sm" name="QA_END" id="qaEnd">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="manHours" class="form-label">Man Hours</label>
+                            <input type="text" class="form-control form-control-sm" name="MAN_HOURS" id="manHours" placeholder="Enter hours">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="targetDate" class="form-label">Target Date</label>
+                            <input type="date" class="form-control form-control-sm" name="TARGET_DATE" id="targetDate" placeholder="Enter hours">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="Developer" class="form-label">Developer</label>
+                            <select class="form-select form-select-sm" id="Developer" name="Developer" required>
+                                <option value="">--- Select Developer ---</option>
+                                @foreach (var dev in ViewBag.DeveloperList as List<CRF_TRACKER.Models.SelectBrsTitle>)
+                                {
+                                    <option value="@dev.Value">@dev.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="description">Description</label>
+                            <textarea class="form-control w-100" placeholder="Message" name="DESCRIPTION" rows="3" id="description"></textarea>
+                        </div>
+
+                        <!-- Add Button -->
+                        <div class="text-end mt-3">
+                            <button type="button" class="btn btn-warning px-4" onclick="addNewTask()">➕ Add Task</button>
+                        </div>
+
+                        <!-- New Tasks Section -->
+                        <div id="newTasksSection" class="mt-4"></div>
+
+
+                        <div class="col-12 text-end mt-4">
+                            <button type="reset" class="btn btn-outline-secondary btn-sm me-2">Clear</button>
+                            <button type="submit" class="btn btn-warning btn-sm text-dark fw-semibold">
+                                Create CRF
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- RIGHT: CRF Details (Initially hidden) -->
+        <div class="col-md-6 d-none" id="crfDetailsCard">
+            <div class="card shadow-sm p-3 rounded-4" style="min-height: 20%;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">CRF Details</h5>
+                    <button class="btn btn-sm btn-outline-secondary" id="toggleCrfDetailsBtn">
+                        <i class="bi bi-chevron-up" id="crfToggleIcon"></i>
+                    </button>
+                </div>
+
+                <!-- Dynamic Recommendation View -->
+                <div class="recommendation-wrapper" id="recommendationView">
+                    <div class="d-flex shadow-sm rounded mb-3 overflow-hidden">
+                        @*right card details here*@
+                    </div>
+                    <!-- Add more blocks based on your CRF flow -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#CRF_ID').on('change', function () {
+            var crfId = $(this).val();
+            var crfTitle = $('#CRF_ID option:selected').text();
+            $('#CRF_TITLE').val(crfTitle); // Store selected title
+
+            if (crfId !== "") {
+                $.ajax({
+                    url: '@Url.Action("GetTechCRFDetailsForCRFCreation", "Techlead")',
+                    type: 'GET',
+                    data: { CRFId: crfId },
+                    success: function (response) {
+                        $('#recommendationView').html(response);
+                        $('#crfDetailsCard').removeClass('d-none').addClass('d-block');
+                    },
+                    error: function () {
+                        Swal.fire("Error", "Failed to load CRF details.", "error");
+                        $('#crfDetailsCard').removeClass('d-block').addClass('d-none');
+                    }
+                });
+            } else {
+                $('#crfDetailsCard').removeClass('d-block').addClass('d-none');
+                $('#recommendationView').html('');
+            }
+        });
+
+        // Double-check title before submission
+        $('#crfForm').on('submit', function () {
+            var selectedTitle = $('#CRF_ID option:selected').text();
+            $('#CRF_TITLE').val(selectedTitle);
+        });
+    });
+</script>
+
+
+<script>
+    $(document).ready(function () {
+        $('#toggleCrfDetailsBtn').click(function () {
+            $('#recommendationView').slideToggle(200); // toggle content
+            $('#crfToggleIcon').toggleClass('bi-chevron-up bi-chevron-down'); // change arrow
+        });
+    });
+</script>
+
+<script>
+    function setModuleValues(selectElement) {
+        var selectedOption = selectElement.options[selectElement.selectedIndex];
+        var moduleId = selectedOption.value;
+        var moduleTitle = selectedOption.getAttribute("data-title");
+
+        document.getElementById("module_id").value = moduleId;
+        document.getElementById("module_title").value = moduleTitle;
+    }
+</script>
+
+
+<style>
+    #CrfApprovalDetailsContainer {
+        transition: all 0.3s ease-in-out;
+    }
+
+    .rotate-icon {
+        transform: rotate(180deg);
+        transition: transform 0.3s ease;
+    }
+</style>
+
+
+<script>
+    let allowRealSubmit = false;
+
+    $(document).ready(function () {
+
+        const today = new Date().toISOString().split('T')[0];
+
+        // Only restrict future-related fields
+        $('#devEnd, #qaStart, #qaEnd, #targetDate').attr('min', today);
+
+        // If using jQuery UI / Bootstrap datepicker
+        if ($.fn.datepicker) {
+            $('#devStart').datepicker('destroy');
+            $('#devStart').datepicker({
+                format: 'dd-M-yyyy',
+                autoclose: true
+            });
+
+            $('#devEnd, #qaStart, #qaEnd, #targetDate').datepicker('destroy');
+            $('#devEnd, #qaStart, #qaEnd, #targetDate').datepicker({
+                format: 'dd-M-yyyy',
+                autoclose: true,
+                startDate: new Date()
+            });
+        }
+
+        $('#crfForm').on('submit', function (e) {
+
+            if (allowRealSubmit) {
+                return true;
+            }
+
+            e.preventDefault();
+
+            var errorMessages = [];
+
+            const devStart = $('#devStart').val();
+            const devEnd = $('#devEnd').val();
+            const qaStart = $('#qaStart').val();
+            const qaEnd = $('#qaEnd').val();
+            const targetDate = $('#targetDate').val();
+
+            if (!$('#CRF_ID').val()) errorMessages.push("• CRF Title");
+            if (!$('#Developer').val()) errorMessages.push("• Developer");
+            if (!devStart) errorMessages.push("• Development Start Date");
+            if (!devEnd) errorMessages.push("• Development End Date");
+            if (!qaStart) errorMessages.push("• QA Start Date");
+            if (!qaEnd) errorMessages.push("• QA End Date");
+            if (!$('#manHours').val()) errorMessages.push("• Man Hours");
+            if (!targetDate) errorMessages.push("• Target Date");
+            if (!$('#description').val()) errorMessages.push("• Description");
+
+            if (devStart && devEnd && devEnd < devStart)
+                errorMessages.push("• Development End Date cannot be before Start Date");
+
+            if (devEnd && qaStart && qaStart < devEnd)
+                errorMessages.push("• QA Start Date cannot be before Development End Date");
+
+            if (qaStart && qaEnd && qaEnd < qaStart)
+                errorMessages.push("• QA End Date cannot be before QA Start Date");
+
+            if (qaEnd && targetDate && targetDate < qaEnd)
+                errorMessages.push("• Target Date cannot be before QA End Date");
+
+            if (errorMessages.length > 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Please correct the following:',
+                    html: errorMessages.join("<br>"),
+                    confirmButtonColor: '#ffc107',
+                    customClass: {
+                        confirmButton: 'text-dark fw-semibold'
+                    }
+                });
+                return;
+            }
+
+            var selectedTitle = $('#CRF_ID option:selected').text();
+            $('#CRF_TITLE').val(selectedTitle);
+
+            Swal.fire({
+                title: 'Confirm Submission',
+                text: "Are you sure you want to create this CRF?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Create',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#ffc107',
+                cancelButtonColor: '#d33'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    allowRealSubmit = true;
+                    $('#crfForm').submit();
+                }
+            });
+        });
+
+    });
+</script>
+
+
+<script>
+    $(document).ready(function () {
+        @if (TempData["Success"] != null)
+        {
+            <text>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    text: '@TempData["Success"]',
+                    confirmButtonColor: '#28a745',
+                    customClass: {
+                        confirmButton: 'fw-semibold'
+                    }
+                });
+            </text>
+        }
+        else if (TempData["Error"] != null)
+        {
+            <text>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: '@TempData["Error"]',
+                    confirmButtonColor: '#dc3545',
+                    customClass: {
+                        confirmButton: 'fw-semibold'
+                    }
+                });
+            </text>
+        }
+    });
+</script>
+@*<script>
+    $(document).ready(function () {
+
+        /* ===============================
+           1. Block past dates
+        =============================== */
+        const today = new Date().toISOString().split('T')[0];
+        $('input[type="date"]').attr('min', today);
+        /* ===============================
+           3. Reusable Date Validator
+        =============================== */
+        function validateDateFlow(dates, label) {
+            let errs = [];
+
+            const { devStart, devEnd, qaStart, qaEnd, target } = dates;
+
+            if (!devStart) errs.push(`• ${label}: Development Start is required`);
+            if (!devEnd) errs.push(`• ${label}: Development End is required`);
+            if (!qaStart) errs.push(`• ${label}: QA Start is required`);
+            if (!qaEnd) errs.push(`• ${label}: QA End is required`);
+            if (!target) errs.push(`• ${label}: Target Date is required`);
+
+            if (devStart && devEnd && devEnd < devStart)
+                errs.push(`• ${label}: Dev End cannot be before Dev Start`);
+
+            if (devEnd && qaStart && qaStart < devEnd)
+                errs.push(`• ${label}: QA Start cannot be before Dev End`);
+
+            if (qaStart && qaEnd && qaEnd < qaStart)
+                errs.push(`• ${label}: QA End cannot be before QA Start`);
+
+            if (qaEnd && target && target < qaEnd)
+                errs.push(`• ${label}: Target Date cannot be before QA End`);
+
+            return errs;
+        }
+
+    });
+</script>*@
+
+
+<script>
+    let taskIndex = 0;
+
+    function addNewTask() {
+        const today = new Date().toISOString().split('T')[0];
+
+        const devOptions = `<option value="" disabled selected>Choose Developer</option>` +
+    `@Html.Raw(string.Join("",
+        (ViewBag.DeveloperList as List<CRF_TRACKER.Models.SelectBrsTitle>).Select(dev =>
+            $"<option value='{dev.Value}'>{dev.Text}</option>")) )`;
+
+        const taskHtml = `
+<div class="border p-3 rounded mb-4 bg-light task-block" id="task-${taskIndex}">
+    <h6 class="text-dark fw-bold mb-3">Task ${taskIndex + 1}</h6>
+    <div class="row g-3">
+    <div class="col-md-6">
+            <label class="form-label">Assign CRF Title</label>
+            <input type="text" class="form-control form-control-sm" name="Tasks[${taskIndex}].ASS_CRF_TITLE" placeholder="Enter Title" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Development Start</label>
+            <input type="date" class="form-control form-control-sm" name="Tasks[${taskIndex}].DEV_START" min="${today}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Development End</label>
+            <input type="date" class="form-control form-control-sm" name="Tasks[${taskIndex}].DEV_END" min="${today}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">QA Start</label>
+            <input type="date" class="form-control form-control-sm" name="Tasks[${taskIndex}].QA_START" min="${today}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">QA End</label>
+            <input type="date" class="form-control form-control-sm" name="Tasks[${taskIndex}].QA_END" min="${today}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Man Hours</label>
+            <input type="text" class="form-control form-control-sm" name="Tasks[${taskIndex}].MAN_HOURS" placeholder="Enter hours">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Target Date</label>
+            <input type="date" class="form-control form-control-sm" name="Tasks[${taskIndex}].TARGET_DATE" min="${today}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Developer</label>
+            <select class="form-select form-select-sm" name="Tasks[${taskIndex}].DEVELOPER">
+                ${devOptions}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Task Description</label>
+            <textarea class="form-control" rows="2" name="Tasks[${taskIndex}].DESCRIPTION"></textarea>
+        </div>
+        <div class="col-12 text-end">
+            <button type="button" class="btn btn-sm btn-danger" onclick="$('#task-${taskIndex}').remove()">Remove Task</button>
+        </div>
+    </div>
+</div>`;
+
+        $('#newTasksSection').append(taskHtml);
+        taskIndex++;
+    }
+</script>
+
+<style>
+    #CrfApprovalDetailsContainer {
+        transition: all 0.3s ease-in-out;
+    }
+
+    .rotate-icon {
+        transform: rotate(180deg);
+        transition: transform 0.3s ease;
+    }
+</style>
+
+
+
+<!-- Ensure Bootstrap & Bootstrap Icons are linked -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+
+
+
+

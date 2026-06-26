@@ -1,0 +1,58 @@
+﻿@model List<CRF_TRACKER.Models.SelectBrsTitle>
+
+@{
+    ViewBag.Title = "CRF_TechleadTitle";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+<h5>Module Title</h5>
+
+<select id="brsDropdown" class="form-select" aria-label="Select BRS Title">
+    <option selected disabled>Choose Module</option>
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <option value="@item.Value">@item.Text</option>
+        }
+    }
+</select>
+
+<div id="brsDetailsContainer">
+ 
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+$(document).ready(function () {
+
+    $('#brsDropdown').change(function () {
+        var selectedCRFTitle = $(this).val();
+
+        if (selectedCRFTitle) {
+            $.ajax({
+                url: '@Url.Action("GetTechCRFDetails", "Techlead")',
+                type: 'GET',
+                data: { CRFid: selectedCRFTitle },
+                success: function (result) {
+                    $('#brsDetailsContainer').html(result);
+
+                    let today = new Date().toISOString().split('T')[0];
+                    $('#brsDetailsContainer')
+                        .find("input[type='date']")
+                        .attr("min", today);
+                },
+                error: function (xhr, status, error) {
+                    alert("Error loading details: " + error);
+                }
+            });
+        } else {
+            $('#brsDetailsContainer').empty();
+        }
+    });
+
+});
+    </script>
+}

@@ -1,0 +1,193 @@
+﻿@model List<CRF_TRACKER.Models.QADetailDto>
+
+@{
+    ViewBag.Title = "QAVerifiedModulesFor_Dev";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<div style="display: flex; align-items: center; justify-content: space-between;">
+    <h4>Verified QA</h4>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary"
+                onclick="location.href='@Url.Action("GetUAT_ProductionDetails", "Developer")'">
+            Production Details
+        </button>
+        <button type="button" class="btn btn-outline-success"
+                onclick="location.href='@Url.Action("UATDetailsDisplayForDev", "Developer")'">
+            UAT Reports
+        </button>
+    </div>
+</div>
+
+@{
+    var groupedModules = Model.GroupBy(m => m.Module_Id).ToList();
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info mt-3">No QA Verified modules available.</div>
+}
+else
+{
+    foreach (var moduleGroup in groupedModules)
+    {
+        var first = moduleGroup.First();
+        string crfIds = string.Join(", ", moduleGroup.Select(x => x.CRF_ID).Distinct());
+        string taskIds = string.Join(", ", moduleGroup.Select(x => x.Task_ID).Where(x => x.HasValue).Select(x => x.Value).Distinct());
+
+        <div class="card mb-4 shadow-sm border-secondary">
+            <div class="card-header d-flex gap-3 text-dark align-items-center">
+                <strong>Module ID: @first.Module_Id</strong>
+                <strong>Module Name: @first.ModuleName</strong>
+                <span>|</span>
+                <strong class="text-danger">CRF Id: @crfIds</strong>
+                <button type="button" class="btn btn-sm btn-info ms-auto view-test-summary-btn"
+                        data-moduleid="@first.Module_Id"
+                        data-crfid="@first.CRF_ID">
+                    <i class="fa fa-file-pdf-o"></i> View Test Summary
+                </button>
+            </div>
+            <div class="card-body d-flex flex-wrap justify-content-between">
+                <div class="info-block"><strong>Module Type:</strong> @first.ModuleType</div>
+                <div class="info-block"><strong>Module Name:</strong> @first.ModuleName</div>
+                <div class="info-block"><strong>Module Title:</strong> @first.Module_Title</div>
+                <div class="info-block"><strong>Submitted By:</strong> @first.SubmittedBy</div>
+                <div class="info-block"><strong>Submitted Date:</strong> @(first.SubmittedDate == DateTime.MinValue ? "N/A" : first.SubmittedDate.ToString("dd-MMM-yyyy"))</div>
+
+                <div class="info-block"><strong>Development Start:</strong> @(first.Dev_Start == DateTime.MinValue ? "N/A" : first.Dev_Start.ToString("dd-MMM-yyyy"))</div>
+                <div class="info-block"><strong>Development End:</strong> @(first.Dev_End == DateTime.MinValue ? "N/A" : first.Dev_End.ToString("dd-MMM-yyyy"))</div>
+                <div class="info-block"><strong>Developer:</strong> @(!string.IsNullOrEmpty(first.Developer) ? first.Developer : "N/A")</div>
+
+                <div class="info-block"><strong>QA Result:</strong> @first.QA_Result</div>
+                <div class="info-block"><strong>Tested By:</strong> @first.QA_Assign_To</div>
+                <div class="info-block"><strong>QA Remarks:</strong> @first.QA_Remarks</div>
+                <div class="info-block"><strong>Developer QA Completed:</strong> @(first.Dev_QACompl == DateTime.MinValue ? "N/A" : first.Dev_QACompl.ToString("dd-MMM-yyyy"))</div>
+
+                <div class="info-block w-100 text-end mt-3">
+                    <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#uatModal-@first.Module_Id">
+                        Sent UAT
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="uatModal-@first.Module_Id" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">UAT Sending Form - Module @first.Module_Id</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form method="post" action="@Url.Action("InsertUAT", "Developer")" class="p-3">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Project Link</label>
+                                <textarea class="form-control" name="Project_Link" rows="2" required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Credentials</label>
+                                <textarea class="form-control" name="Credentials" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="UAT_Description" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        <input type="hidden" name="Module_id" value="@first.Module_Id" />
+                        <input type="hidden" name="Modulename" value="@first.ModuleName" />
+                        <input type="hidden" name="Module_Title" value="@first.Module_Title" />
+                        <input type="hidden" name="Modreq_dt" value="@first.SubmittedDate.ToString("dd-MMM-yyyy")" />
+                        <input type="hidden" name="Developer" value="@first.Developer" />
+                        <input type="hidden" name="UAT_Sent_To" value="@first.SubmittedBy" />
+                        <input type="hidden" name="UAT_Default_Sent" value="@first.QA_Assigned_By_Id" />
+                        <div class="modal-footer mt-3">
+                            <button type="submit" class="btn btn-success">Send UAT</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="modal fade" id="testSummaryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Test Summary Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="testSummaryContent">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="btnDownloadPDF">
+                    <i class="fa fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-block {
+        flex: 0 0 24%;
+        min-width: 180px;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+    }
+
+        .info-block.w-100 {
+            flex: 1 1 100%;
+        }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Handle "View Test Summary" click
+            $(".view-test-summary-btn").click(function () {
+                var mId = $(this).data("moduleid");
+                var cId = $(this).data("crfid");
+
+                $("#testSummaryContent").html('<div class="text-center"><i class="fa fa-spinner fa-spin fa-2x"></i><p>Loading...</p></div>');
+                $("#testSummaryModal").modal("show");
+
+                // AJAX call to the existing method in DeveloperController
+                $.get('@Url.Action("View_TestSummDev", "Developer")', { moduleId: mId, crfId: cId })
+                    .done(function (res) {
+                        $("#testSummaryContent").html(res);
+                    })
+                    .fail(function () {
+                        $("#testSummaryContent").html('<div class="alert alert-danger">Error loading summary data.</div>');
+                    });
+            });
+
+            // Handle PDF Download
+            $("#btnDownloadPDF").click(function () {
+                const element = document.getElementById('testSummaryContent');
+                const opt = {
+                    margin: 10,
+                    filename: 'TestSummary_Report.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                html2pdf().set(opt).from(element).save();
+            });
+        });
+
+        @if (TempData["SuccessUAT"] != null && (bool)TempData["SuccessUAT"])
+        {
+            <text>
+                Swal.fire('Success', 'The UAT sent successfully.', 'success');
+            </text>
+        }
+    </script>
+}

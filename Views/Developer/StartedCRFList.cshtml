@@ -1,0 +1,478 @@
+﻿@model List<CRF_TRACKER.Models.AssignCRF>
+@{
+    ViewBag.Title = "StartedCRFList";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+    .arrow-badge {
+        position: relative;
+        background-color: #FFB22C; /* Yellow */
+        color: #000;
+        padding: 15px 35px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+        clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    }
+
+    .task-id-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+<h3> Started CRF</h3>
+
+@if (Model != null && Model.Any(m => Convert.ToInt32(m.TASK_STATUS) == 1))
+{
+    foreach (var item in Model.Where(m => Convert.ToInt32(m.TASK_STATUS) == 1))
+    {
+        <div class="card mb-3 border rounded p-3 mt-2">
+            <!-- Title -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="task-id-header">
+                    <span class="arrow-badge text-white fs-5">Started</span>
+                    <h5 class="fw-bold mb-0">Task ID: @item.TASK_ID</h5>
+                </div>
+            </div>
+
+            <!-- 1st Row -->
+            <div class="row mb-2">
+                <div class="col-md-4">
+                    <strong>Task Title:</strong> @item.TASK_TITLE
+                </div>
+                <div class="col-md-4">
+                    <strong>CRF Title:</strong> @item.ASS_CRF_TITLE
+                </div>
+                <div class="col-md-4">
+                    <strong>Description:</strong> @item.TASK_DESCRIPTION
+                </div>
+            </div>
+
+            <!-- 2nd Row -->
+            <div class="row mb-2">
+                <div class="col-md-4 text-primary">
+                    <strong>Started Date:</strong> @(item.DEVSTART_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4">
+                    <strong>Started By:</strong> @item.DEVSTARTER_NAME
+                </div>
+                <div class="col-md-4">
+                    <strong>Started Description:</strong> @item.START_DESCR
+                </div>
+            </div>
+
+            <!-- 3rd Row -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>Assigned Date:</strong> @(item.ASSIGN_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4 text-danger">
+                    <strong>Assigned Start:</strong> @(item.START_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+                <div class="col-md-4 text-danger">
+                    <strong>Assigned End:</strong> @(item.END_DATE?.ToString("dd-MMM-yyyy"))
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#pauseTaskModal" onclick="setPauseTaskId(@item.TASK_ID)">Pause</button>
+                <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#completeTaskModal" onclick="setCompleteTaskId(@item.TASK_ID)">Complete</button>
+            </div>
+
+            <hr />
+
+            <!-- 4th Row -->
+            <form class="dailyWorkForm" method="POST" action="@Url.Action("DevDaily_Submit", "Developer")">
+                <!-- Hidden CRF ID -->
+                <input type="hidden" name="CrfId" value="@item.crf_id" />
+
+                <!-- Hidden Task ID -->
+                <input type="hidden" name="Tasks[0].TaskId" value="@item.TASK_ID" />
+
+                <!-- Visible inputs -->
+                
+                    <div class="row mb-3">
+                        <h5 class="text-danger">Daily Work</h5>
+
+                        <!-- Work Date -->
+                        <div class="col-md-4">
+                            <label class="form-label"><strong>Date</strong></label>
+                            <input type="date" name="Tasks[0].WorkDate" class="form-control" required />
+                        </div>
+
+                        <!-- Start Time -->
+                        <div class="col-md-4">
+                            <label class="form-label"><strong>Start Time</strong></label>
+                            <input type="time" name="Tasks[0].StartTime" class="form-control" required />
+                        </div>
+
+                        <!-- End Time -->
+                        <div class="col-md-4">
+                            <label class="form-label"><strong>End Time</strong></label>
+                            <input type="time" name="Tasks[0].EndTime" class="form-control" required />
+                        </div>
+                    </div>
+
+                    <!-- Work Description -->
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label"><strong>Work Description</strong></label>
+                            <textarea name="Tasks[0].WorkDescription" class="form-control" rows="3"
+                                      placeholder="Enter today's work description..." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-check"></i><span class="ms-1">Submit</span>
+                            </button>
+                        </div>
+                    </div>
+</form>
+        </div>
+    }
+}
+else
+{
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 50vh; margin-top: 80px;">
+        @*<div class="text-center p-4"
+            style="width: 500px; height: 50px; display: flex; flex-direction: column; justify-content: center;
+               background-color: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);">*@
+        <div>
+            <img src="https://www.multicliq.com/app/static/media/404.978c100e.gif"
+                 alt="No Data" style="width: 500px; height: 200px;" class="mb-3" />
+            @*<p class="text-warning fs-5 mb-0 fw-semibold"><span class="text-danger fs-3 ms-5">Ooops!!!</span><span class="ms-2">No started CRF</span></p>*@
+        </div>
+        @*</div>*@
+    </div>
+}
+
+
+<!-- Pause Task Modal -->
+<div class="modal fade" id="pauseTaskModal" tabindex="-1" aria-labelledby="pauseTaskLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="@Url.Action("Developer_Pause", "Developer")">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pauseTaskLabel">Pause Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Hidden TaskId -->
+                    <input type="hidden" name="TaskId" id="pauseTaskId" />
+
+                    <!-- Pause Description -->
+                    <div class="mb-3">
+                        <label for="PauseDescription" class="form-label">Pause Description</label>
+                        <textarea class="form-control" name="PauseDescription" rows="3" placeholder="Why are you pausing the task?"></textarea>
+                    </div>
+
+                    <!-- Pause Date -->
+                    <div class="mb-3">
+                        <label for="PauseDate" class="form-label">Pause Date</label>
+                        <input type="date" class="form-control" name="PauseDate" required />
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Pause Task</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- Complete Task Modal -->
+<div class="modal fade" id="completeTaskModal" tabindex="-1" aria-labelledby="completeTaskLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="@Url.Action("Developer_complete", "Developer")">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="completeTaskLabel">Complete Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Hidden TaskId -->
+                    <input type="hidden" name="TaskId" id="completeTaskId" />
+
+                    <!-- Completion Description -->
+                    <div class="mb-3">
+                        <label for="CompletedDescription" class="form-label">Completion Description</label>
+                        <textarea class="form-control" name="CompletedDescription" rows="3" placeholder="Enter you remark?" required></textarea>
+                    </div>
+
+                    <!-- Completion Date -->
+                    <div class="mb-3">
+                        <label for="CompleteDate" class="form-label">Completion Date</label>
+                        <input type="date" class="form-control" name="CompleteDate" id="completeDateInput" required />
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Complete Task</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="approvalModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <div class="modal-body d-flex justify-content-center align-items-center p-0">
+                @Html.Partial("DailyWorkApproval_Partial")
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function setPauseTaskId(taskId) {
+        document.getElementById("pauseTaskId").value = taskId;
+    }
+
+    function setCompleteTaskId(taskId) {
+        document.getElementById("completeTaskId").value = taskId;
+    }
+</script>
+
+@*Time validation needs to be implemented. time betwwen 8.30 am to 5.30 pm and also the starting time less than the end time *@
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const WORK_START = "08:30";
+        const WORK_END = "17:30";
+
+        function timeToMinutes(time) {
+            const [h, m] = time.split(":").map(Number);
+            return h * 60 + m;
+        }
+
+        document.querySelectorAll('.dailyWorkForm').forEach(form => {
+
+            const startInput = form.querySelector('input[type="time"][name$="StartTime"]');
+            const endInput = form.querySelector('input[type="time"][name$="EndTime"]');
+
+            if (!startInput || !endInput) return;
+
+            function validateTime() {
+                if (!startInput.value || !endInput.value) return;
+
+                const start = timeToMinutes(startInput.value);
+                const end = timeToMinutes(endInput.value);
+                const min = timeToMinutes(WORK_START);
+                const max = timeToMinutes(WORK_END);
+
+                // 🚫 Outside working hours
+                if (start < min || end > max) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Invalid Time',
+                        text: 'Work time must be between 8:30 AM and 5:30 PM.'
+                    });
+                    startInput.value = "";
+                    endInput.value = "";
+                    return;
+                }
+
+                // 🚫 Start time >= End time
+                if (start >= end) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Invalid Time Range',
+                        text: 'Start time must be earlier than end time.'
+                    });
+                    endInput.value = "";
+                    return;
+                }
+            }
+
+            startInput.addEventListener('change', validateTime);
+            endInput.addEventListener('change', validateTime);
+        });
+    });
+</script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+@*If a developer is on leave, approval is currently required for previous dates. It should follow the Sunday logic. (Example: If a developer comes on Monday but forgets to update, then is absent on Tuesday, they should still be able to update on Wednesday without approval.)*@
+
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const leaveDates = window.leaveDates || [];
+
+        function isLeaveDay(date) {
+            const d = date.toISOString().split('T')[0];
+            return leaveDates.includes(d);
+        }
+
+        document.querySelectorAll('.dailyWorkForm').forEach(form => {
+            const workDateInput = form.querySelector('input[type="date"][name$="WorkDate"]');
+            if (!workDateInput) return;
+
+            workDateInput.addEventListener('change', function () {
+                const selectedDate = new Date(this.value);
+                selectedDate.setHours(0, 0, 0, 0);
+
+                // Define our 3-day window
+                const yesterday = new Date(today);
+                yesterday.setDate(today.getDate() - 1);
+
+                const dayBeforeYesterday = new Date(today);
+                dayBeforeYesterday.setDate(today.getDate() - 2);
+
+                // Check specific conditions
+                const isSunday = selectedDate.getDay() === 0;
+                const isLeave = isLeaveDay(selectedDate);
+
+                // 1. Check for Holiday/Sunday first
+                if (isSunday || isLeave) {
+                    const reason = isSunday ? "Sunday" : "a Holiday";
+                    this.value = ""; // Reset
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Holiday',
+                        text: `The selected date is ${reason}. You don't need to submit work for holidays.`,
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                // 2. Block Future Dates
+                if (selectedDate > today) {
+                    this.value = "";
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Future Date',
+                        text: 'You cannot submit work for a future date.',
+                        confirmButtonText: 'Okay'
+                    });
+                    return;
+                }
+
+                // 3. Approval Logic (Older than Day Before Yesterday)
+                // This allows Today, Yesterday, and Day Before Yesterday freely.
+                if (selectedDate < dayBeforeYesterday) {
+                    this.value = "";
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Approval Needed',
+                        text: 'This date is older than 48 hours. Please take approval from the tech lead.',
+                        confirmButtonText: 'Take Approval',
+                        showCancelButton: true,
+                        cancelButtonText: 'Cancel',
+                        customClass: {
+                            confirmButton: 'btn btn-danger me-2',
+                            cancelButton: 'btn btn-secondary'
+                        },
+                        buttonsStyling: false
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            const approvalModal = new bootstrap.Modal(document.getElementById('approvalModal'));
+                            approvalModal.show();
+                        }
+                    });
+                }
+            });
+        });
+    });
+
+    // --- SUBMIT LOGIC (Success animations remain unchanged) ---
+    document.querySelectorAll('.dailyWorkForm').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Submit Daily Work?',
+                text: "Do you want to submit the daily work?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, submit it',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const formData = new FormData(form);
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.text())
+                        .then(text => {
+                            if (text.startsWith("success|")) {
+                                Swal.fire({ icon: 'success', title: 'Success', text: text.split("|")[1] });
+                                form.reset();
+                            } else if (text.startsWith("error|")) {
+                                Swal.fire({ icon: 'error', title: 'Error', text: text.split("|")[1] });
+                            } else {
+                                Swal.fire({ icon: 'error', title: 'Error', text: 'Unexpected server response.' });
+                            }
+                        })
+                        .catch(() => {
+                            Swal.fire({ icon: 'error', title: 'Error', text: 'Network error.' });
+                        });
+                }
+            });
+        });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const completeDateInput = document.getElementById("completeDateInput");
+
+        if (completeDateInput) {
+
+            // ✅ Get today's date in LOCAL timezone
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, "0");
+            const dd = String(today.getDate()).padStart(2, "0");
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+
+            // Set max date to today
+            completeDateInput.setAttribute("max", todayStr);
+
+            // Extra safety: block manual future date typing
+            completeDateInput.addEventListener("change", function () {
+                if (!this.value) return;
+
+                const selected = new Date(this.value + "T00:00:00");
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+
+                if (selected > now) {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Invalid Date",
+                        text: "You cannot select a future date for completing a CRF."
+                    });
+                    this.value = "";
+                }
+            });
+        }
+    });
+</script>
+

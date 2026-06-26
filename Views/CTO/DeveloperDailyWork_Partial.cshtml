@@ -1,0 +1,118 @@
+﻿@model IEnumerable<IGrouping<DateTime, CRF_TRACKER.Models.DeveloperDailyWorkItem>>
+
+<style>
+    .white-card {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+
+    .table-container {
+        max-height: 400px; /* Adjust based on your preference */
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 1;
+    }
+
+    /* existing styles */
+
+    .date-row {
+        background-color: #f1f1f1;
+        font-weight: bold;
+        /* remove left-align */
+        /* text-align: left; */
+    }
+
+        .date-row td {
+            text-align: center; /* center the colspan cell */
+        }
+</style>
+
+
+<!-- Excel Export Button -->
+<div class="d-flex justify-content-end mb-2">
+    <button type="button" id="btnDownloadExcel" class="btn btn-success mb-2">
+        <i class="fa-solid fa-file-excel"></i><span class="ms-2">Download</span>
+    </button>
+</div>
+
+<!-- Table Container -->
+<div class="white-card">
+    <div class="table-container">
+        <table class="table table-bordered" id="dailyWorkTable">
+            <thead>
+                <tr>
+                    <th>Crf ID</th>
+                    <th>Crf Title</th>
+                    <th>Task ID</th>
+                    <th>Task Title</th>
+                    <th>Date</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Work Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var group in Model)
+                {
+                    <tr class="date-row">
+                        <td colspan="8">@group.Key.ToString("dd-MMMM-yyyy")</td>
+                    </tr>
+                    foreach (var item in group)
+                    {
+                        <tr>
+                            <td>@item.CrfId</td>
+                            <td>@item.AssCrfTitle</td>
+                            <td>@item.TaskTitle</td>
+                            <td>@item.DelayTaskTitle</td>
+                            <td>@item.WorkDate.ToString("dd-MMM-yyyy")</td>
+                            <td>@item.StartTime</td>
+                            <td>@item.EndTime</td>
+                            <td>@item.WorkDescription</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('btnDownloadExcel').addEventListener('click', function () {
+            const table = document.getElementById('dailyWorkTable');
+            if (!table) {
+                alert("Table not found");
+                return;
+            }
+
+            // Create workbook and worksheet
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(table);
+
+            // Append worksheet and export
+            XLSX.utils.book_append_sheet(wb, ws, "DailyWork");
+            XLSX.writeFile(wb, "DeveloperDailyWork.xlsx");
+        });
+    });
+</script>
+
+
+
+

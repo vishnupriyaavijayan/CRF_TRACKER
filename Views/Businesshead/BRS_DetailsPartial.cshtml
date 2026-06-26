@@ -1,0 +1,178 @@
+﻿@model List<CRF_TRACKER.Models.BRSViewModel>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">No details found for this selection.</div>
+}
+else
+{
+    foreach (var item in Model)
+    {
+<form class="recommend-reject-form" data-crfid="@item.Module_Id">
+
+    @Html.AntiForgeryToken() <!-- good for security -->
+    <input type="hidden" name="CRFId" value="@item.Module_Id" />
+    <div class="card crf-card mb-4 shadow-sm mt-4" data-crfid="@item.Module_Id">
+        @*<div class="card-header bg-light">
+            <strong>Module Title : @item.module_title</strong>
+        </div>*@
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-md-6"><strong>Module ID :</strong> @item.Module_Id</div>
+                <div class="col-md-6"><strong>Module Type :</strong> @item.ModuleType</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6"><strong>Module Name : </strong> @item.ModuleName</div>
+                <div class="col-md-6"><strong>Priority : </strong> @item.Priority</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <strong>Expected Date : </strong>@(item.ExpectedDate.HasValue ? item.ExpectedDate.Value.ToString("dd-MMM-yyyy") : "N/A")
+                </div>
+                <div class="col-md-6"><strong>Submitted Date : </strong> @item.SubmittedDate.ToString("dd-MMM-yyyy")</div>
+                
+            </div>
+        
+            <div class="row mb-2">
+                @*<div class="col-md-6"><strong>Submitted By : </strong> @item.SubmittedBy_Name</div>*@
+                <div class="col-md-6"><strong>Requirement : </strong> @item.RequirementDesc</div>
+            </div>
+    <div class="row mb-2">
+        <div class="col-md-6">
+            <strong>Attached File : </strong>
+            @if (!string.IsNullOrEmpty(item.FilePath))
+            {
+                <a href="@Url.Action("ViewFile", "Businesshead", new { moduleId = item.Module_Id })" class="btn btn-link" target="_blank">View File</a>
+            }
+            else
+            {
+                <span>No File</span>
+            }
+        </div>
+        <div class="col-md-6">
+            <label><strong>Remarks : </strong></label>
+            <textarea class="form-control" name="BHRemarks" rows="2" placeholder="Enter your remarks..." ></textarea>
+        </div>
+    </div>
+    <div class="text-end mt-3">
+        <button type="submit" class="btn btn-success" data-action="recommend">Recommend</button>
+        <button type="submit" class="btn btn-danger" data-action="reject">Reject</button>
+    </div>
+    </div>
+    </div>
+</form>
+    }
+}
+
+
+<script>
+    $(document).ready(function () {
+        $(".recommend-reject-form button").click(function (e) {
+            e.preventDefault();
+
+            var $form = $(this).closest("form");
+            var action = $(this).data("action");
+            var crfId = $form.data("crfid");
+
+            // 🔹 BH Remarks
+            var remarks = $form.find("textarea[name='BHRemarks']").val().trim();
+
+            // ✅ Validate Remarks
+            if (remarks === "") {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Remarks Required',
+                    text: 'Please enter remarks before proceeding.',
+                    confirmButtonColor: '#f0ad4e'
+                });
+                return;
+            }
+
+            var actionUrl = "";
+            var confirmTitle = "";
+            var confirmText = "";
+
+            if (action === "recommend") {
+                actionUrl = '@Url.Action("BH_Recommendation", "Businesshead")';
+                confirmTitle = "Recommend CRF?";
+                confirmText = "Do you want to recommend Module ID " + crfId + "?";
+            }
+            else if (action === "return") {
+                actionUrl = '@Url.Action("BH_Return", "Businesshead")';
+                confirmTitle = "Return CRF?";
+                confirmText = "Do you want to return Module ID " + crfId + " to requester?";
+            }
+            else if (action === "reject") {
+                actionUrl = '@Url.Action("BH_Reject", "Businesshead")';
+                confirmTitle = "Reject CRF?";
+                confirmText = "Do you want to reject Module ID " + crfId + "?";
+            }
+
+            Swal.fire({
+                title: confirmTitle,
+                text: confirmText,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    var formData = new FormData($form[0]);
+
+                    $.ajax({
+                        url: actionUrl,
+                        type: "POST",
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) {
+
+                            // ✅ If controller returns JSON
+                            if (response.success === false) {
+                                Swal.fire("Error", response.message, "error");
+                                return;
+                            }
+
+                            let titleText = '';
+                            let messageText = '';
+
+                            if (action === "recommend") {
+                                titleText = 'Recommended!';
+                                messageText = 'Module ID ' + crfId + ' has been recommended.';
+                            }
+                            else if (action === "return") {
+                                titleText = 'Returned!';
+                                messageText = 'Module ID ' + crfId + ' has been returned.';
+                            }
+                            else if (action === "reject") {
+                                titleText = 'Rejected!';
+                                messageText = 'Module ID ' + crfId + ' has been rejected.';
+                            }
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: titleText,
+                                text: messageText,
+                                confirmButtonColor: '#3085d6'
+                            }).then(() => {
+                                // 🔁 Redirect to BH main list
+                                window.location.href = '@Url.Action("BH_Title", "Businesshead")';
+                            });
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'Something went wrong while trying to ' + action + ' Module ID ' + crfId + '.',
+                                confirmButtonColor: '#d33'
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>

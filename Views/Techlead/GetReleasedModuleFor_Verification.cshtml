@@ -1,0 +1,180 @@
+﻿
+@{
+    ViewBag.Title = "GetReleasedModuleFor_Verification";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+}
+
+@model List<CRF_TRACKER.Models.ReleasedModuleDetails>
+
+<div class="card shadow-sm mt-4 p-4 rounded-3 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">
+            Released Module Details
+        </h5>
+    </div>
+
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Module ID</th>
+                <th>Module Title</th>
+                <th>Module Name</th>
+                <th>Description</th>
+                <th>Prod Date</th>
+                <th>Release Sent Date</th>
+                <th>UAT Sent Date</th>
+                <th>Client UAT Date</th>
+                <th>Status</th>
+                @*<th>Master Status</th>*@
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ModuleId</td>
+                        <td>@item.ModuleTitle</td>
+                        <td>@item.ModuleName</td>
+                        <td>@item.ProductDescr</td>
+                        <td>@(item.ProdDate?.ToString("dd-MMM-yyyy") ?? "-")</td>
+                        <td>@(item.ReleaseSentDate?.ToString("dd-MMM-yyyy") ?? "-")</td>
+                        <td>@(item.UatSentDate?.ToString("dd-MMM-yyyy") ?? "-")</td>
+                        <td>@(item.ClientUatDate?.ToString("dd-MMM-yyyy") ?? "-")</td>
+                        <td>
+                            @{
+                                string statusText = "";
+                                string statusClass = "";
+
+                                if (item.UATStatus == "4" && item.ProdStatus == "2" && item.MasterStatus == "30")
+                                {
+                                    statusText = "Sent for Live Verification";
+                                    statusClass = "green-status";
+                                }
+                                else if (item.UATStatus == "5" && item.ProdStatus == "3" && item.MasterStatus == "31")
+                                {
+                                    statusText = "Live";
+                                    statusClass = "blue-status";
+                                }
+                                else if (item.UATStatus == "6" && item.ProdStatus == "4" && item.MasterStatus == "32")
+                                {
+                                    statusText = "Live & Closed";
+                                    statusClass = "close-status";
+                                }
+                                else
+                                {
+                                    statusText = "Pending/Unknown";
+                                    statusClass = "pending-status";
+                                }
+                            }
+
+                            <span class="@statusClass">@statusText</span>
+                        </td>
+
+                        @*<td>@item.MasterStatus</td>*@
+                        <td class="text-center">
+                            @if (item.UATStatus == "4" && item.ProdStatus == "2" && item.MasterStatus == "30")
+                            {
+                                <button type="button" class="btn btn-link text-primary verify-btn" data-id="@item.ModuleId">
+                                    <i class="fa-solid fa-circle-check fa-lg"></i> Verify
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="text-success fw-bold">Verified</span>
+                            }
+                        </td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No released modules found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $(".verify-btn").click(function () {
+            var moduleId = $(this).data("id");
+
+            Swal.fire({
+                title: "Verify Module",
+                text: "Do you want to verify this module?",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonColor: "#198754",
+                cancelButtonColor: "#6c757d",
+                confirmButtonText: "Yes, Verify"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("MarkModuleLive", "Techlead")',
+                        type: 'POST',
+                        data: { moduleId: moduleId },
+                        success: function () {
+                            Swal.fire("Verified!", "Module has been verified successfully.", "success")
+                                .then(() => {
+                                    // ✅ Remove the Verify button for that row
+                                    $(".verify-btn[data-id='" + moduleId + "']").closest("td").html("<span class='text-success fw-bold'>Verified</span>");
+
+                                    // ✅ Refresh the page to reflect latest data
+                                    location.reload();
+                                });
+                        },
+                        error: function (xhr) {
+                            Swal.fire("Error!", "Something went wrong: " + xhr.responseText, "error");
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .verify-btn i {
+        transition: transform 0.2s;
+    }
+
+    .verify-btn:hover i {
+        transform: scale(1.2);
+    }
+
+    .green-status {
+        color: #0f9d58;
+        font-weight: bold;
+    }
+
+    .blue-status {
+        color: #8f146c;
+        font-weight: bold;
+    }
+
+    .close-status {
+        color: #277d5a;
+        font-weight: bold;
+    }
+
+    .pending-status {
+        color: #999;
+        font-style: italic;
+    }
+</style>
+
+

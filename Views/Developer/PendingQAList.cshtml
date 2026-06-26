@@ -1,0 +1,226 @@
+﻿@{
+    ViewBag.Title = "PendingQAList";
+    Layout = "~/Views/Shared/Developer_Layout.cshtml";
+}
+
+@model List<CRF_TRACKER.Models.QADetailDto>
+
+<style>
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 14px;
+    }
+
+        .styled-table thead {
+            color: black;
+        }
+
+        .styled-table th,
+        .styled-table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .styled-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .styled-table tbody tr:hover {
+            background-color: #e9f5ff;
+        }
+
+        .styled-table th {
+            font-weight: bold;
+        }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .page-link-btn.active {
+        background-color: #9EBC8A;
+        color: white;
+    }
+</style>
+<h3>pending QA</h3>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        Swal.fire("Success", "@TempData["Success"]", "success");
+    </script>
+}
+@if (TempData["Error"] != null)
+{
+    <script>
+        Swal.fire("Error", "@TempData["Error"]", "error");
+    </script>
+}
+
+<form id="qaStartForm" method="post" action="@Url.Action("Dev_QAStart", "Developer")">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="crfId" id="crfId" />
+    <input type="hidden" name="moduleId" id="moduleId" />
+</form>
+
+@if (!Model.Any())
+{
+    <div class="d-flex justify-content-center align-items-center flex-column" style="min-height: 50vh; margin-top: 50px;">
+        <img src="https://cdn1.iconfinder.com/data/icons/empty-states-bzzricon-illo/4000/404-04-512.png" style="max-width: 900px; height:400px;" />
+
+    </div>
+}
+else
+{
+    foreach (var moduleGroup in Model.GroupBy(m => m.Module_Id))
+    {
+        <div class="card mb-4 shadow-sm rounded-4 mt-2">
+            <div class="card-header text-dark fw-bold">MODULE ID: @moduleGroup.Key</div>
+            <div class="card-body">
+                @foreach (var crfGroup in moduleGroup.GroupBy(m => m.CRF_ID))
+                {
+                    var firstItem = crfGroup.First();
+                    var testData = crfGroup
+                        .Select(x => new { TestCase = x.TEST_CASE ?? "", ExpectedResult = x.EXPECTED_RESULT ?? "" })
+                        .Distinct()
+                        .ToList();
+                    var testDataJson = Newtonsoft.Json.JsonConvert.SerializeObject(testData);
+
+                    <div class="card mb-3 border-primary">
+                        <div class="card-header text-dark">CRF ID: @crfGroup.Key</div>
+                        <div class="card-body p-2">
+                            <div class="table-responsive">
+                                <table class="styled-table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>TASK ID</th>
+                                            <th>TESTER</th>
+                                            <th>ASSIGNED BY</th>
+                                            <th>QA START</th>
+                                            <th>QA END</th>
+                                            <th>ASSIGNED DATE</th>
+                                            <th>QA DESCRIPTION</th>
+                                            <th>REMARKS</th>
+                                            <th>Test Case + Expected</th>
+                                            <th>ACTION</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>@firstItem.TASK_ID</td>
+                                            <td>@firstItem.QA_Assign_To</td>
+                                            <td>@firstItem.QA_Assigned_By</td>
+                                            <td>@(firstItem.QA_StartDate != null ? Convert.ToDateTime(firstItem.QA_StartDate).ToString("dd-MMM-yyyy") : "")</td>
+                                            <td>@(firstItem.QA_EndDate != null ? Convert.ToDateTime(firstItem.QA_EndDate).ToString("dd-MMM-yyyy") : "")</td>
+                                            <td>@firstItem.QA_Assigned_Date</td>
+                                            <td>@firstItem.QA_Description</td>
+                                            <td>@firstItem.QA_Remarks</td>
+                                            <td>
+                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#testCaseModal"
+                                                        data-testcases='@Html.Raw(testDataJson)'>
+                                                    Show
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning" type="button"
+                                                        onclick="confirmQAStart(@firstItem.CRF_ID, @firstItem.Module_Id)">
+                                                    Start
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+<div class="modal fade" id="testCaseModal" tabindex="-1" aria-labelledby="testCaseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header text-dark">
+                <h5 class="modal-title" id="testCaseModalLabel">Test Cases & Expected Results</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered table-sm" id="testCaseTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">No</th>
+                            <th>Test Case</th>
+                            <th>Expected Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamic Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function confirmQAStart(crfId, moduleId) {
+        Swal.fire({
+            title: `Start QA for CRF ID ${crfId}?`,
+            text: "Do you want to start QA for this CRF?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, start it!',
+            cancelButtonText: 'No',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById("crfId").value = crfId;
+                document.getElementById("moduleId").value = moduleId;
+                document.getElementById("qaStartForm").submit();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var testCaseModal = document.getElementById('testCaseModal');
+
+        testCaseModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var rawJson = button.getAttribute('data-testcases');
+            var testCases = [];
+
+            try {
+                testCases = JSON.parse(rawJson);
+            } catch (e) {
+                console.error("Invalid test case JSON:", e);
+            }
+
+            var tableBody = testCaseModal.querySelector('#testCaseTable tbody');
+            tableBody.innerHTML = '';
+
+            if (testCases.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No data available.</td></tr>';
+                return;
+            }
+
+            testCases.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.TestCase || '-'}</td>
+                    <td>${item.ExpectedResult || '-'}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        });
+    });
+</script>

@@ -1,0 +1,65 @@
+﻿@model List<System.Web.Mvc.SelectListItem>
+
+@{
+    ViewBag.Title = "Returned CRF";
+    Layout = "~/Views/Shared/Client_Layout.cshtml";
+}
+
+<h4>Returned CRF – Modify & Resubmit</h4>
+
+<div class="mb-3">
+    <label>Select Returned Project</label>
+
+    <select id="moduleSelect" class="form-select">
+        <option value="">-- Select Project --</option>
+
+        @if (Model != null)
+        {
+            foreach (var item in Model)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        }
+    </select>
+</div>
+
+<hr />
+
+<div id="editReturnedCRF">
+    <span style="color:gray;">Select a project to edit</span>
+</div>
+
+<script>
+    // PURE JAVASCRIPT (NO jQuery)
+    document.getElementById("moduleSelect").addEventListener("change", function () {
+
+        var moduleId = this.value;
+        var container = document.getElementById("editReturnedCRF");
+
+        if (!moduleId) {
+            container.innerHTML = "";
+            return;
+        }
+
+        container.innerHTML = "Loading project details...";
+
+        // Razor generates the correct URL
+        var url = '@Url.Action("EditReturnedCRF", "Client")' + '?moduleId=' + encodeURIComponent(moduleId);
+
+        fetch(url)
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("HTTP error " + response.status);
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                container.innerHTML = html;
+            })
+            .catch(function (error) {
+                container.innerHTML =
+                    "<div style='color:red'>ERROR LOADING DATA<br/>" + error.message + "</div>";
+            });
+    });
+</script>
+

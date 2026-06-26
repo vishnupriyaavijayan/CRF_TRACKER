@@ -1,0 +1,219 @@
+﻿@*@model CRF_TRACKER.Models.CRFProgressModel
+
+    @{
+        var status = Model.Current_Step;
+
+        var progressSteps = new List<ProgressStep>();
+
+        if (status == 8)
+        {
+            progressSteps = new List<ProgressStep> {
+                new ProgressStep { Label = "Requested", Tooltip = "CRF Created", Step = 1 },
+                new ProgressStep { Label = "Business Head", Tooltip = "Recommended by BH", Step = 2 },
+                new ProgressStep { Label = "Rejected", Tooltip = "Rejected by BH", Step = 8 }
+            };
+        }
+        else if (status == 9)
+        {
+            progressSteps = new List<ProgressStep> {
+                new ProgressStep { Label = "Requested", Tooltip = "CRF Created", Step = 1 },
+                new ProgressStep { Label = "Business Head", Tooltip = "BH Recommended", Step = 2 },
+                new ProgressStep { Label = "Coordinator", Tooltip = "Coordinator Recommended", Step = 3 },
+                new ProgressStep { Label = "Returned", Tooltip = "Returned by Coordinator", Step = 9 }
+            };
+        }
+        else if (status == 10)
+        {
+            progressSteps = new List<ProgressStep> {
+                new ProgressStep { Label = "Requested", Tooltip = "CRF Created", Step = 1 },
+                new ProgressStep { Label = "Business Head", Tooltip = "BH Recommended", Step = 2 },
+                new ProgressStep { Label = "Coordinator", Tooltip = "Coordinator Recommended", Step = 3 },
+                new ProgressStep { Label = "Returned", Tooltip = "Returned by Techlead", Step = 10 }
+            };
+        }
+        else if (status == 4)
+        {
+            progressSteps = new List<ProgressStep> {
+                new ProgressStep { Label = "Requested", Tooltip = "CRF Created", Step = 1 },
+                new ProgressStep { Label = "Business Head", Tooltip = "BH Recommended", Step = 2 },
+                new ProgressStep { Label = "Coordinator", Tooltip = "Coordinator Recommended", Step = 3 },
+                new ProgressStep { Label = "Techlead", Tooltip = "Recommended by Techlead", Step = 4 },
+                new ProgressStep { Label = "Moving to CFO", Tooltip = "Forwarding to CFO", Step = 100 }
+            };
+        }
+        else
+        {
+            progressSteps = new List<ProgressStep> {
+                new ProgressStep { Label = "Requested", Tooltip = "CRF Created", Step = 1 },
+                new ProgressStep { Label = "Business Head", Tooltip = "BH Recommended", Step = 2 },
+                new ProgressStep { Label = "Coordinator", Tooltip = "Coordinator Recommended", Step = 3 },
+                new ProgressStep { Label = "Techlead", Tooltip = "Techlead Recommended", Step = 4 },
+                new ProgressStep { Label = "CFO", Tooltip = "CFO Approval", Step = 5 },
+                new ProgressStep { Label = "CEO", Tooltip = "CEO Approval", Step = 6 }
+            };
+        }
+
+        var nextStepIndex = progressSteps.FindIndex(s => s.Step == status + 1 || (status == 4 && s.Step == 100));
+        var progressLinePercent = nextStepIndex > 0 ? (nextStepIndex * 100) / (progressSteps.Count - 1) : 0;
+    }
+
+    <style>
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 40px 0 20px;
+            background-color: #cceeff;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stepper::before {
+            content: '';
+            position: absolute;
+            top: 38px;
+            left: 6%;
+            right: 6%;
+            height: 4px;
+            background-color: #ccc;
+            z-index: 1;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 38px;
+            left: 6%;
+            height: 4px;
+            background-color: #00aaff;
+            z-index: 2;
+            transition: width 0.4s ease;
+        }
+
+        .step {
+            position: relative;
+            text-align: center;
+            flex: 1;
+            z-index: 3;
+        }
+
+        .circle {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
+            border-radius: 50%;
+            border: 2px solid #00aaff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
+            color: #00aaff;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+
+        .circle.completed {
+            background-color: #00aaff;
+            color: white;
+            border: none;
+        }
+
+        .circle.current {
+            background-color: #00aaff;
+            color: white;
+            border: 4px solid #fff;
+        }
+
+        .circle.upcoming {
+            background-color: #fff;
+            color: #00aaff;
+            border: 2px solid #00aaff;
+        }
+
+        .circle.zoom {
+            transform: scale(1.2);
+            border: 3px solid #fff;
+            box-shadow: 0 0 8px #00aaff88;
+            animation: zoomPulse 1.2s infinite ease-in-out;
+        }
+
+        .label {
+            font-size: 12px;
+            margin-top: 8px;
+            color: #006400;
+            font-weight: 500;
+        }
+
+        .checkmark {
+            font-size: 18px;
+        }
+
+        @@keyframes zoomPulse {
+            0% {
+                transform: scale(1.0);
+                box-shadow: 0 0 5px #00aaff55;
+            }
+            50% {
+                transform: scale(1.25);
+                box-shadow: 0 0 12px #00aaffaa;
+            }
+            100% {
+                transform: scale(1.0);
+                box-shadow: 0 0 5px #00aaff55;
+            }
+        }
+    </style>
+
+    <div class="stepper">
+        <div class="progress-line" style="width: @progressLinePercent%"></div>
+        @for (int i = 0; i < progressSteps.Count; i++)
+        {
+            var step = progressSteps[i];
+            var isCompleted = step.Step < status || (status == 3 && step.Step <= 3);
+            var isCurrent = step.Step == status && status != 3;
+            var isNextZoom = (status == 3 && step.Step == 4) || (status == 4 && step.Step == 100);
+
+            var circleClass = isCompleted ? "completed" :
+                              isNextZoom ? "upcoming zoom" :
+                              isCurrent ? "current" : "upcoming";
+
+            <div class="step">
+                <div class="circle @circleClass" data-bs-toggle="tooltip" title="@step.Tooltip">
+                    @if (step.Step == 100)
+                    {
+                        <span class="spinner-border text-info" style="width: 20px; height: 20px;" title="Moving to CFO"></span>
+                    }
+                    else if (isCompleted)
+                    {
+                        <span class="checkmark">&#10003;</span>
+                    }
+                    else
+                    {
+                        @step.Step
+                    }
+                </div>
+                <div class="label">@step.Label</div>
+            </div>
+        }
+    </div>
+
+    @section Scripts {
+        <script>
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        </script>
+    }
+
+    @functions {
+        public class ProgressStep
+        {
+            public string Label { get; set; }
+            public string Tooltip { get; set; }
+            public int Step { get; set; }
+        }
+    }*@
+
+
+
+

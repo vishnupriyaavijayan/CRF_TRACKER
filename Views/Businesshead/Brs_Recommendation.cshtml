@@ -1,0 +1,170 @@
+﻿
+@{
+    ViewBag.Title = "Brs_Recommendation";
+    Layout = "~/Views/Shared/_BH_Layout.cshtml";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Module Requirement Submission</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .form-card {
+            background-color: #f5fbff;
+            /* Light blue background */
+            padding: 10px;
+            border-radius: 10px;
+            /* box-shadow: 0 0 25px rgba(0, 0, 0, 0.15);*/
+            margin-top: 20px;
+            margin-left: 20px;
+            margin-right: 20px;
+            /*transition: 0.3s;*/
+        }
+
+            .form-card:hover {
+                box-shadow: 0 0 35px rgba(0, 0, 0, 0.2);
+            }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 35px;
+            color: #003d66;
+            font-weight: bold;
+        }
+
+        label {
+            font-weight: 500;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .btn-submit {
+            background-color: #007acc;
+            color: white;
+            border-radius: 10px;
+        }
+
+            .btn-submit:hover {
+                background-color: #005f99;
+            }
+
+        .btn-secondary {
+            border-radius: 10px;
+        }
+
+        .form-check-label {
+            font-weight: 400;
+        }
+
+
+        .heading-title {
+            color: #003d66;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .full-width-divider {
+            border: 0;
+            height: 1px;
+            background-color: #ccc;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+
+
+<body>
+
+
+    <div class="container">
+        <div class="form-card">
+            <div class="text-center mb-4">
+                <h4 class="heading-title">BRS Recommendation</h4>
+                <hr class="full-width-divider">
+            </div>
+
+            <form method="post" enctype="multipart/form-data" asp-action="ReviewCRF" asp-controller="BusinessHead">
+
+                <div class="col-md-4">
+                    <label for="crfDropdown" class="form-label">CRF List</label>
+                    @Html.DropDownList("crfList", (IEnumerable<SelectListItem>)ViewBag.crfList, "---*Select CRF*---", new { @class = "form-control", required = "required" })
+                </div>
+
+
+
+
+                <div id="crfDetails" class="row-mb-2">
+                    <h5>CRF Details</h5>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Module Name:</label>
+                            <input type="text" class="form-control" id="moduleName" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label>Department:</label>
+                            <input type="text" class="form-control" id="department" readonly />
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <label>Expected Completion Date:</label>
+                            <input type="text" class="form-control" id="expectedDate" readonly />
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <label>Submitted Date:</label>
+                            <input type="text" class="form-control" id="submittedDate" readonly />
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <label>Created By:</label>
+                            <input type="text" class="form-control" id="createdBy" readonly />
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <label>Priority:</label>
+                            <input type="text" class="form-control" id="priority" readonly />
+                        </div>
+                        <div class="col-md-12 mt-3">
+                            <label>Description:</label>
+                            <textarea class="form-control" id="description" rows="4" readonly></textarea>
+                        </div>
+                        <div class="col-md-12 mt-3">
+                            <label>Upload File:</label><br />
+                            <a href="#" id="downloadFileLink" target="_blank" class="btn btn-sm btn-info">View Document</a>
+                        </div>
+                        <div class="col-md-12 mt-3">
+                            <label for="remark">Remark:</label>
+                            <textarea class="form-control" name="Remark" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" name="action" value="Approve" class="btn btn-success me-3">Submit</button>
+                        <button type="submit" name="action" value="Reject" class="btn btn-danger">Reject</button>
+                    </div>
+                </div>
+
+            </form>
+
+
+
+
+
+        </div>
+        </div>
+
+</body>
+</html>

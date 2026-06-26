@@ -1,0 +1,396 @@
+﻿
+@{
+    ViewBag.Title = "CoordCRF";
+    Layout = "~/Views/Shared/Coordinator_LayoutPage1.cshtml";
+}
+
+@model List<CRF_TRACKER.Models.BRSViewModel>
+
+@{
+    var seenIds = new HashSet<int>();
+}
+
+<style>
+    .requirement-cell {
+        max-width: 250px; /* fixed narrow width */
+        width: 250px;
+        vertical-align: top;
+        position: relative;
+    }
+
+    .requirement-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 2; /* clamp 2 lines */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: normal;
+        cursor: pointer;
+        transition: max-height 0.3s ease;
+    }
+
+        .requirement-text.expanded {
+            -webkit-line-clamp: unset;
+            overflow: visible;
+            cursor: default;
+        }
+
+    .read-more-toggle {
+        color: #0d6efd;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.9em;
+        margin-left: 5px;
+        user-select: none;
+        display: inline-block;
+        margin-top: 4px;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0"> CREATED CRF</h5>
+
+    <a href="@Url.Action("MonthlyReport", "Coordinator")" class="btn btn-primary">
+        📊 Report
+    </a>
+</div>
+
+
+
+
+<div class="card-body">
+    @if (Model != null)
+    {
+        <table class="table table-striped table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Module Id</th>
+                    <th>Module Type</th>
+                    <th>Module Name</th>
+                    <th>Requirement</th>
+                    <th>Priority</th>
+                    <th>Expected Date</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody id="brsTableBody">
+                @foreach (var item in Model)
+                {
+                    if (!seenIds.Contains(item.Module_Id))
+                    {
+                        seenIds.Add(item.Module_Id);
+                        <tr>
+                            <td>@item.Module_Id</td>
+                            <td>@item.ModuleType</td>
+                            <td>@item.ModuleName</td>
+                            <td class="requirement-cell">
+                                <div class="requirement-text">@item.RequirementDesc</div>
+                                @if (!string.IsNullOrEmpty(item.RequirementDesc) && item.RequirementDesc.Length > 100)
+                                {
+                                    <span class="read-more-toggle">Read More</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Priority == "High")
+                                {
+                                    <span style="color: red; font-weight: bold;">@item.Priority</span>
+                                }
+                                else if (item.Priority == "Medium")
+                                {
+                                    <span style="color: blue; font-weight: bold;">@item.Priority</span>
+                                }
+                                else if (item.Priority == "Low")
+                                {
+                                    <span style="color: goldenrod; font-weight: bold;">@item.Priority</span>
+                                }
+                                else
+                                {
+                                    <span>@item.Priority</span>
+                                }
+                            </td>
+                            <td>
+                                @((item.ExpectedDate.HasValue ? item.ExpectedDate.Value.ToString("dd-MMM-yyyy") : "--"))
+                            </td>
+                            <td>@item.SubmittedDate.ToString("dd-MMM-yyyy")</td>
+                            <td>
+                                @{
+                                    string statusText = "Unknown";
+                                    string statusClass = "text-secondary fw-bold";
+
+                                    switch (item.Status)
+                                    {
+                                        case 1:
+                                            statusText = "CRF Requested";
+                                            statusClass = "text-dark fw-bold";
+                                            break;
+
+                                        case 2:
+                                            statusText = "Recommended by BH";
+                                            statusClass = "text-primary fw-bold";
+                                            break;
+
+                                        case 3:
+                                            statusText = "Recommended by Coordinator";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 4:
+                                            statusText = "Recommended by Tech Lead";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 5:
+                                            statusText = "Approved by CFO";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 6:
+                                            statusText = "Approved by CEO";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 8:
+                                            statusText = "Rejected by BH";
+                                            statusClass = "text-danger fw-bold";
+                                            break;
+
+                                        case 9:
+                                            statusText = "Returned by Coordinator";
+                                            statusClass = "text-warning fw-bold";
+                                            break;
+
+                                        case 10:
+                                            statusText = "Returned by Tech Lead";
+                                            statusClass = "text-warning fw-bold";
+                                            break;
+
+                                        case 11:
+                                            statusText = "Rejected by CFO";
+                                            statusClass = "text-danger fw-bold";
+                                            break;
+
+                                        case 12:
+                                            statusText = "Rejected by CEO";
+                                            statusClass = "text-danger fw-bold";
+                                            break;
+
+                                        case 13:
+                                            statusText = "Returned by CFO";
+                                            statusClass = "text-warning fw-bold";
+                                            break;
+
+                                        case 14:
+                                            statusText = "Returned by CEO";
+                                            statusClass = "text-warning fw-bold";
+                                            break;
+
+                                        case 15:
+                                            statusText = "CRF Created";
+                                            statusClass = "text-info fw-bold";
+                                            break;
+
+                                        case 16:
+                                            statusText = "CRF Assigned";
+                                            statusClass = "text-info fw-bold";
+                                            break;
+
+                                        case 17:
+                                            statusText = "Development Started";
+                                            statusClass = "text-primary fw-bold";
+                                            break;
+
+                                        case 18:
+                                            statusText = "Development Paused";
+                                            statusClass = "text-secondary fw-bold";
+                                            break;
+
+                                        case 19:
+                                            statusText = "CRF Tasks In-Progress";
+                                            statusClass = "text-primary fw-bold";
+                                            break;
+
+                                        case 20:
+                                            statusText = "Development Completed";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 21:
+                                            statusText = "Verified by Tech Lead";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 22:
+                                            statusText = "Moved to QA";
+                                            statusClass = "text-info fw-bold";
+                                            break;
+
+                                        case 23:
+                                            statusText = "QA Completed";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 24:
+                                            statusText = "Test Summary Created";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 25:
+                                            statusText = "QA Sent for Verification";
+                                            statusClass = "text-primary fw-bold";
+                                            break;
+
+                                        case 26:
+                                            statusText = "UAT Sent";
+                                            statusClass = "text-primary fw-bold";
+                                            break;
+
+                                        case 27:
+                                            statusText = "UAT Confirmed";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 28:
+                                            statusText = "UAT Returned";
+                                            statusClass = "text-warning fw-bold";
+                                            break;
+
+                                        case 29:
+                                            statusText = "Production Success";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 30:
+                                            statusText = "Release Sent";
+                                            statusClass = "text-primary fw-bold";
+                                            break;
+
+                                        case 31:
+                                            statusText = "Released (Live)";
+                                            statusClass = "text-success fw-bold";
+                                            break;
+
+                                        case 32:
+                                            statusText = "CRF Closed";
+                                            statusClass = "text-dark fw-bold";
+                                            break;
+                                    }
+                                }
+
+                                <span class="@statusClass">@statusText</span>
+                            </td>
+
+                            <td>
+                                @if (item.FileData != null && item.FileData.Length > 0)
+                                {
+                                    <a href="@Url.Action("ViewCRFFile", "Coordinator", new { moduleId = item.Module_Id })" target="_blank">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>No File</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        <div class="d-flex justify-content-center mt-3" id="paginationControls"></div>
+    }
+    else
+    {
+        <p class="text-danger">No Created CRF</p>
+    }
+</div>
+@*</div>
+    </div>*@
+
+@*pagination*@
+
+@section Scripts {
+    <style>
+        .pagination .page-item .page-link {
+            color: #000; /* Text color for non-active pages */
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #9fcaa9 !important;
+            border-color: #9fcaa9 !important;
+            color: #000 !important; /* Text color for active page */
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const rows = document.querySelectorAll("#brsTableBody tr");
+            const rowsPerPage = 8;
+            const totalPages = Math.ceil(rows.length / rowsPerPage);
+            const paginationControls = document.getElementById("paginationControls");
+
+            function showPage(page) {
+                const start = (page - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+
+                rows.forEach((row, index) => {
+                    row.style.display = (index >= start && index < end) ? "" : "none";
+                });
+
+                renderPagination(page);
+            }
+
+            function renderPagination(currentPage) {
+                let buttonsHtml = '<ul class="pagination">';
+
+                for (let i = 1; i <= totalPages; i++) {
+                    buttonsHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                                                                                        <a class="page-link" href="#" data-page="${i}">${i}</a>
+                                                                                    </li>`;
+                }
+
+                buttonsHtml += '</ul>';
+                paginationControls.innerHTML = buttonsHtml;
+
+                // Add click events
+                document.querySelectorAll("#paginationControls .page-link").forEach(btn => {
+                    btn.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        const page = parseInt(this.dataset.page);
+                        showPage(page);
+                    });
+                });
+            }
+
+            // Initialize
+            if (rows.length > 0) {
+                showPage(1);
+            }
+        });
+    </script>
+}
+
+@*readmore for requirement*@
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Pagination code here...
+
+        // Read More / Read Less toggle logic
+        document.querySelectorAll('.read-more-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function () {
+                const reqDiv = this.previousElementSibling; // requirement-text div
+                const isExpanded = reqDiv.classList.contains('expanded');
+
+                if (isExpanded) {
+                    reqDiv.classList.remove('expanded');
+                    this.textContent = "Read More";
+                } else {
+                    reqDiv.classList.add('expanded');
+                    this.textContent = "Read Less";
+                }
+            });
+        });
+    });
+</script>
+

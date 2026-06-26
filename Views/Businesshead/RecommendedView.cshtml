@@ -1,0 +1,205 @@
+﻿@{
+    ViewBag.Title = "RecommendedView";
+    Layout = "~/Views/Shared/BHLayoutPage.cshtml";
+}
+
+@model List<CRF_TRACKER.Models.BRSViewModel>
+
+@{
+    var seenIds = new HashSet<int>();
+}
+
+<style>
+    .requirement-cell {
+        max-width: 250px;
+        width: 250px;
+        vertical-align: top;
+    }
+
+    .requirement-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+        .requirement-text.expanded {
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
+
+    .read-more-toggle {
+        color: #0d6efd;
+        cursor: pointer;
+        font-size: 0.9em;
+        display: inline-block;
+        margin-top: 4px;
+    }
+</style>
+
+<h5 class="mb-0">Recommended CRF</h5>
+
+<div class="card-body">
+    @if (Model != null && Model.Any(x =>
+            x.Status >= 2 &&
+            !new[] { 8, 9, 10, 11, 12, 13, 14 }.Contains(x.Status)))
+    {
+        <table class="table table-striped table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Module Id</th>
+                    <th>Module Type</th>
+                    <th>Module Name</th>
+                    <th>Requirement</th>
+                    <th>Priority</th>
+                    <th>Expected Date</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+
+            <tbody id="brsTableBody">
+                @foreach (var item in Model.Where(x =>
+                        x.Status >= 2 &&
+                        !new[] { 8, 9, 10, 11, 12, 13, 14 }.Contains(x.Status)))
+                {
+                    if (!seenIds.Contains(item.Module_Id))
+                    {
+                        seenIds.Add(item.Module_Id);
+                        <tr>
+                            <td>@item.Module_Id</td>
+                            <td>@item.ModuleType</td>
+                            <td>@item.ModuleName</td>
+
+                            <td class="requirement-cell">
+                                <div class="requirement-text">@item.RequirementDesc</div>
+                                @if (!string.IsNullOrEmpty(item.RequirementDesc) && item.RequirementDesc.Length > 100)
+                                {
+                                    <span class="read-more-toggle">Read More</span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (item.Priority == "High")
+                                {
+                                    <span style="color:red;font-weight:bold">@item.Priority</span>
+                                }
+                                else if (item.Priority == "Medium")
+                                {
+                                    <span style="color:blue;font-weight:bold">@item.Priority</span>
+                                }
+                                else if (item.Priority == "Low")
+                                {
+                                    <span style="color:goldenrod;font-weight:bold">@item.Priority</span>
+                                }
+                                else
+                                {
+                                    <span>@item.Priority</span>
+                                }
+                            </td>
+
+                            <td>@(item.ExpectedDate?.ToString("dd-MMM-yyyy") ?? "N/A")</td>
+                            <td>@item.SubmittedDate.ToString("dd-MMM-yyyy")</td>
+
+                            <td><strong style="color:green">Recommended</strong></td>
+
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.FilePath))
+                                {
+                                    <a href="@Url.Action("ViewFile","Businesshead",
+                                new { moduleId = item.Module_Id })"
+                                       target="_blank">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>No File</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-center mt-3" id="paginationControls"></div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-center align-items-center" style="height:63vh;">
+            <div class="text-center">
+                <h1 class="display-3">404</h1>
+                <p>No Recommended CRF Found</p>
+                <a href="@Url.Action("BH_Dashboard","Businesshead")"
+                   class="btn btn-secondary">
+                    Back to homepage
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+
+    <style>
+        .pagination .page-item.active .page-link {
+            background-color: #9fcaa9 !important;
+            border-color: #9fcaa9 !important;
+            color: #000 !important;
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const rows = document.querySelectorAll("#brsTableBody tr");
+            if (!rows.length) return;
+
+            const rowsPerPage = 8;
+            const totalPages = Math.ceil(rows.length / rowsPerPage);
+            const pagination = document.getElementById("paginationControls");
+
+            function showPage(page) {
+                rows.forEach((row, i) => {
+                    row.style.display =
+                        (i >= (page - 1) * rowsPerPage && i < page * rowsPerPage)
+                            ? "" : "none";
+                });
+                renderPagination(page);
+            }
+
+            function renderPagination(current) {
+                let html = '<ul class="pagination">';
+                for (let i = 1; i <= totalPages; i++) {
+                    html += `<li class="page-item ${i === current ? 'active' : ''}">
+                            <a class="page-link" href="#" data-page="${i}">${i}</a>
+                         </li>`;
+                }
+                html += '</ul>';
+                pagination.innerHTML = html;
+
+                pagination.querySelectorAll(".page-link").forEach(link => {
+                    link.onclick = e => {
+                        e.preventDefault();
+                        showPage(parseInt(link.dataset.page));
+                    };
+                });
+            }
+
+            showPage(1);
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".read-more-toggle").forEach(btn => {
+                btn.onclick = function () {
+                    const div = this.previousElementSibling;
+                    div.classList.toggle("expanded");
+                    this.textContent = div.classList.contains("expanded")
+                        ? "Read Less" : "Read More";
+                };
+            });
+        });
+    </script>
+}

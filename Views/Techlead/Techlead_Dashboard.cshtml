@@ -1,0 +1,271 @@
+﻿@using System.Web
+
+@{
+    ViewBag.Title = "Techlead_Dashboard";
+    Layout = "~/Views/Shared/Techlead_Layout.cshtml";
+
+    int crf = ViewBag.CRFCount ?? 0;
+    int pending = ViewBag.Techlead_PendingCount ?? 0;
+    int recommended = ViewBag.Techlead_RecommendedCount ?? 0;
+    int rejected = ViewBag.Techlead_RejectedCount ?? 0;
+    int returned = ViewBag.Techlead_ReturnedCount ?? 0;
+
+    int verifyCrf = ViewBag.VerifyCRFCount ?? 0;
+    int approveDate = ViewBag.ApproveDateCount ?? 0;
+    int verifyQa = ViewBag.VerifyQACount ?? 0;
+    int verifyRelease = ViewBag.VerifyReleaseCount ?? 0;
+}
+
+@functions {
+    public HtmlString CreateStatusCard(string title, int count, string color, string iconClass, string clickUrl = null)
+    {
+        const double radius = 24;
+        const double circumference = 2 * Math.PI * radius;
+
+        string clickableStyle = !string.IsNullOrEmpty(clickUrl) ? "cursor: pointer;" : "";
+        string onClick = !string.IsNullOrEmpty(clickUrl) ? $"onclick=\"window.location='{clickUrl}'\"" : "";
+
+        var html = $@"
+        <div class='col-6 col-md-4 col-lg custom-card-col'>
+            <div class='dashboard-circle-card h-100' style='{clickableStyle}' {onClick}>
+                <div class='icon-top' style='color:{color};'>
+                    <i class='{iconClass}'></i>
+                </div>
+                <h6 class='fw-bold mb-2 card-title'>{title}</h6>
+                <div class='circle-wrapper'>
+                    <svg width='95' height='95'>
+                        <circle cx='47.5' cy='47.5' r='{radius}' stroke='#edf2f7' stroke-width='8' fill='none' />
+                        <circle cx='47.5' cy='47.5' r='{radius}' stroke='{color}' stroke-width='8' fill='none'
+                            stroke-dasharray='{circumference}'
+                            stroke-dashoffset='0'
+                            stroke-linecap='round'
+                            style='transform: rotate(-90deg); transform-origin: 50% 50%;' />
+                        <text x='47.5' y='54' text-anchor='middle' font-size='24' fill='{color}' font-weight='bold'>{count}</text>
+                    </svg>
+                </div>
+            </div>
+        </div>";
+
+        return new HtmlString(html);
+    }
+
+    public HtmlString CreateActionBox(string title, int count, string gradientClass, string iconClass, string clickUrl = null)
+    {
+        string onClick = !string.IsNullOrEmpty(clickUrl) ? $"onclick=\"window.location='{clickUrl}'\"" : "";
+        string clickableStyle = !string.IsNullOrEmpty(clickUrl) ? "cursor:pointer;" : "";
+
+        var html = $@"
+        <div class='col-6 col-lg-3'>
+            <div class='action-box {gradientClass}' style='{clickableStyle}' {onClick}>
+                <div>
+                    <h6>{title}</h6>
+                    <h2>{count}</h2>
+                </div>
+                <div class='action-icon'>
+                    <i class='{iconClass}'></i>
+                </div>
+            </div>
+        </div>";
+
+        return new HtmlString(html);
+    }
+}
+
+<div class="dashboard-wrapper">
+
+    <!-- Compact Header -->
+    <div class="dashboard-header mb-3">
+        <div>
+            <h2 class="dashboard-title mb-1">Techlead Dashboard</h2>
+            @*<p class="dashboard-subtitle mb-0">CRF workflow summary and quick actions</p>*@
+        </div>
+    </div>
+
+    <!-- CRF Overview -->
+    <div class="dashboard-section mb-3">
+        <div class="section-heading mb-2">
+            <h5><i class="fa-solid fa-chart-pie me-2"></i>CRF Overview</h5>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+            @CreateStatusCard("Created BRS", crf, "#7c9df5", "fa-solid fa-file-circle-plus", Url.Action("TechleadCRF", "Techlead"))
+            @CreateStatusCard("Pending CRF", pending, "#fa6180", "fa-solid fa-clock", Url.Action("TechleadCRF", "Techlead", new { status = 5 }))
+            @CreateStatusCard("Recommended CRF", recommended, "#3ca56a", "fa-solid fa-thumbs-up", Url.Action("TechleadCRF", "Techlead", new { status = 6 }))
+            @CreateStatusCard("Rejected CRF", rejected, "#f4b400", "fa-solid fa-circle-xmark", Url.Action("TechleadCRF", "Techlead", new { status = 12 }))
+            @CreateStatusCard("Returned CRF", returned, "#ff9800", "fa-solid fa-rotate-left", Url.Action("TechleadCRF", "Techlead", new { status = 14 }))
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="dashboard-section">
+        <div class="section-heading mb-2">
+            <h5><i class="fa-solid fa-bolt me-2"></i>Quick Actions</h5>
+        </div>
+
+        <div class="row g-3">
+            @CreateActionBox("Verify CRF", verifyCrf, "bg-gradient-green", "fa-solid fa-check-double", Url.Action("CompletedCRFDetails", "Techlead"))
+            @CreateActionBox("Approve Date", approveDate, "bg-gradient-yellow", "fa-solid fa-calendar-check", Url.Action("RequestedEmp_WorkDates", "Techlead"))
+            @CreateActionBox("Verify QA", verifyQa, "bg-gradient-purple", "fa-solid fa-vial-circle-check", Url.Action("CompletedQAListTechlead", "Techlead"))
+            @CreateActionBox("Verify Release", verifyRelease, "bg-gradient-pink", "fa-solid fa-rocket", Url.Action("GetReleasedModuleFor_Verification", "Techlead"))
+        </div>
+    </div>
+
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f4f8f5, #eef5ff);
+    }
+
+    .dashboard-wrapper {
+        padding: 5px 8px;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #ffffff, #f7fbf8);
+        border-radius: 18px;
+        padding: 18px 24px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+        border: 1px solid #e8f0eb;
+    }
+
+    .dashboard-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1f3b2d;
+    }
+
+    .dashboard-subtitle {
+        color: #6c757d;
+        font-size: 0.92rem;
+    }
+
+    .section-heading h5 {
+        font-weight: 700;
+        color: #2f4f3e;
+        font-size: 1.2rem;
+        margin-bottom: 0;
+    }
+
+    .custom-card-col {
+        min-width: 190px;
+    }
+
+    .dashboard-circle-card {
+        min-height: 190px;
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 20px;
+        padding: 16px 12px;
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dashboard-circle-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.10);
+        }
+
+        .dashboard-circle-card::before {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background: rgba(63, 158, 111, 0.05);
+            border-radius: 50%;
+            top: -20px;
+            right: -20px;
+        }
+
+    .icon-top {
+        font-size: 22px;
+        margin-bottom: 8px;
+    }
+
+    .card-title {
+        color: #2d3748;
+        font-size: 0.95rem;
+        min-height: 38px;
+    }
+
+    .circle-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .action-box {
+        border-radius: 20px;
+        padding: 20px 18px;
+        color: white;
+        min-height: 105px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 10px 22px rgba(0,0,0,0.10);
+        transition: all 0.3s ease;
+    }
+
+        .action-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.14);
+        }
+
+        .action-box h6 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .action-box h2 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    .action-icon {
+        font-size: 34px;
+        opacity: 0.9;
+    }
+
+    .bg-gradient-green {
+        background: linear-gradient(135deg, #00b09b, #96c93d);
+    }
+
+    .bg-gradient-yellow {
+        background: linear-gradient(135deg, #f7971e, #ffd200);
+    }
+
+    .bg-gradient-purple {
+        background: linear-gradient(135deg, #7f00ff, #e100ff);
+    }
+
+    .bg-gradient-pink {
+        background: linear-gradient(135deg, #ff512f, #dd2476);
+    }
+
+    @@media (max-width: 768px) {
+        .dashboard-title {
+            font-size: 1.4rem;
+        }
+
+        .dashboard-circle-card {
+            min-height: 170px;
+        }
+
+        .action-box {
+            min-height: 95px;
+            padding: 16px 14px;
+        }
+
+            .action-box h2 {
+                font-size: 1.5rem;
+            }
+
+        .action-icon {
+            font-size: 28px;
+        }
+    }
+</style>

@@ -1,0 +1,59 @@
+﻿
+@model List<CRF_TRACKER.Models.DailyTaskEntry>
+
+
+@{
+    var groupedByDate = Model
+        .Where(x => x.WorkDate.HasValue)
+        .GroupBy(x => x.WorkDate.Value.Date)
+        .OrderByDescending(g => g.Key); // Latest date first
+}
+
+<div class="d-flex justify-content-between align-items-center">
+    <h5 class="mt-4 mb-2 text-dark">Daily Work Report</h5>
+</div>
+
+<div id="dailyWorkPages">
+    @foreach (var group in groupedByDate)
+    {
+        <h5 class="mt-4 mb-2 text-dark">Date: @group.Key.ToString("dd MMM yyyy")</h5>
+
+        <table class="table table-bordered table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Work Name</th>
+                    <th>Status</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in group)
+                {
+                    <tr>
+                        <td>@item.WorkName</td>
+                        <td>@item.Status</td>
+                        <td>
+                            @(DateTime.TryParse(item.StartTime, out var startTime)
+        ? startTime.ToString("hh:mm tt")
+        : item.StartTime)
+                        </td>
+                        <td>
+                            @(DateTime.TryParse(item.EndTime, out var endTime)
+        ? endTime.ToString("hh:mm tt")
+        : item.EndTime)
+                        </td>
+
+                        <td>@item.WorkDescription</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+
+
+
+

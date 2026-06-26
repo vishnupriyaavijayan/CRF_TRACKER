@@ -1,0 +1,439 @@
+﻿@model CRF_TRACKER.Models.CRFProgressModel
+
+@functions {
+    public class StepInfo
+    {
+        public int Step { get; set; }
+        public string Label { get; set; }
+
+        public StepInfo(int step, string label)
+        {
+            Step = step;
+            Label = label;
+        }
+    }
+}
+
+
+@{
+    var steps = new List<StepInfo> {
+        new StepInfo(1, $"Request Created by {(Model.Submitted_By_Name ?? "User")}"),
+        new StepInfo(2, $"Recommended by {(Model.BH_Name ?? "DeptHead")}"),
+        new StepInfo(3, $"Recommended by {(Model.COOR_Name ?? "Coordinator")}"),
+        new StepInfo(4, $"Recommended by {(Model.TECH_Name ?? "Tech Lead")}"),
+        new StepInfo(5, $"Approved by {(Model.CFO_Name ?? "CFO")}"),
+        new StepInfo(6, $"Approved by {(Model.CEO_Name ?? "CEO")}")
+    };
+
+    var currentStatus = Model.Status;
+    var currentStep = Model.Current_Step;
+    var colorCode = Model.Color_Code;
+
+    Func<int, string> getStepColor = (step) =>
+    {
+        if (currentStatus == 8 && step == 2) return "bg-danger";
+        if (currentStatus == 9 && step == 2) return "bg-warning";
+        if (currentStatus == 10 && step == 3) return "bg-warning";
+        if (currentStatus == 11 && step == 4) return "bg-danger";
+        if (currentStatus == 12 && step == 5) return "bg-danger";
+        if (currentStatus == 13 && step == 4) return "bg-warning";
+        if (currentStatus == 14 && step == 5) return "bg-warning";
+
+        return step <= currentStep ? "bg-success" : "bg-secondary";
+    };
+
+    Func<int, bool> shouldShowArrow = (i) =>
+    {
+        if (i >= steps.Count - 1) return false;
+        if ((currentStatus == 8 && i == 1) || (currentStatus == 9 && i == 1) ||
+            (currentStatus == 10 && i == 2) || (currentStatus == 11 && i == 3) ||
+            (currentStatus == 12 && i == 4) || (currentStatus == 13 && i == 3) ||
+            (currentStatus == 14 && i == 4)) return false;
+        return true;
+    };
+}
+
+<style>
+    .step-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        margin: 0 auto;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .step-label {
+        text-align: center;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        max-width: 110px;
+    }
+
+    .arrow {
+        font-size: 1.5rem;
+        margin: 0 1rem;
+        transition: color 0.3s ease;
+    }
+
+    .steps-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .step-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 100px;
+    }
+
+    .step-section {
+        background-color: #f8f9fa;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        margin: 1rem auto;
+        max-width: 100%;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .arrow {
+            display: none;
+        }
+    }
+
+
+    .project-status-section {
+        background-color: #fefefe;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .table th, .table td {
+        vertical-align: middle;
+    }
+</style>
+
+<div class="step-section">
+    <h5 class="text-center">Project Name - <strong>@Model.Module_Title</strong></h5>
+    <h8><strong>Description : </strong></h8>
+    <p>@(string.IsNullOrEmpty(Model.Requirement_Desc) ? "-" : Model.Requirement_Desc)</p>
+
+    <div class="steps-wrapper">
+        @for (int i = 0; i < steps.Count; i++)
+        {
+            var step = steps[i].Step;
+            var label = steps[i].Label;
+            var stepColor = getStepColor(step);
+            var tooltip = label;
+
+            <div class="step-container">
+                <div class="step-circle @stepColor" data-bs-toggle="tooltip" data-bs-placement="top" title="@tooltip">
+                    @step
+                </div>
+                <div class="step-label">
+                    @label
+
+                    @if (step == 1 && Model.Submitted_Date.HasValue)
+                    {
+                        <div class="text-muted small mt-1">
+                            @Model.Submitted_Date.Value.ToString("dd-MMM-yyyy hh:mm tt")
+                        </div>
+                    }
+                    else if (step == 2 && Model.BH_Recom_Date.HasValue)
+                    {
+                        <div class="text-muted small mt-1">
+                            @Model.BH_Recom_Date.Value.ToString("dd-MMM-yyyy hh:mm tt")
+                        </div>
+                    }
+                    else if (step == 3 && Model.Coor_Recom_Date.HasValue)
+                    {
+                        <div class="text-muted small mt-1">
+                            @Model.Coor_Recom_Date.Value.ToString("dd-MMM-yyyy hh:mm tt")
+                        </div>
+                    }
+                    else if (step == 4 && Model.Tech_Recom_Date.HasValue)
+                    {
+                        <div class="text-muted small mt-1">
+                            @Model.Tech_Recom_Date.Value.ToString("dd-MMM-yyyy hh:mm tt")
+                        </div>
+                    }
+                    else if (step == 5 && Model.CFO_Approve_Date.HasValue)
+                    {
+                        <div class="text-muted small mt-1">
+                            @Model.CFO_Approve_Date.Value.ToString("dd-MMM-yyyy hh:mm tt")
+                        </div>
+                    }
+                    else if (step == 6 && Model.CEO_Approve_Date.HasValue)
+                    {
+                        <div class="text-muted small mt-1">
+                            @Model.CEO_Approve_Date.Value.ToString("dd-MMM-yyyy hh:mm tt")
+                        </div>
+                    }
+                </div>
+
+            </div>
+
+            if (shouldShowArrow(i))
+            {
+                var nextStepColor = getStepColor(steps[i + 1].Step);
+                var arrowColor = nextStepColor.Replace("bg-", "text-");
+
+                <div class="arrow @arrowColor">
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+            }
+        }
+    </div>
+
+    @*@if (!string.IsNullOrEmpty(Model.Status_Label))
+        {
+            <p class="text-center mt-3">
+                <span class="badge bg-@colorCode">@Model.Status_Label</span>
+            </p>
+        }*@
+</div>
+
+
+
+<div class="project-status-section mt-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="table-responsive">
+                    <table class="table shadow-sm">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th style="width: 40%;">Project Description</th>
+                                <th style="width: 30%;">Date</th>
+                                <th style="width: 30%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-center">
+                            <tr>
+                                <td>CRF Creation</td>
+                                <td>@(Model.CRF_Created_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 15 ? "text-dark fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 15 ? "CRF Created" : "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>CRF Assign</td>
+                                <td>@(Model.Assign_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 16 ? "text-dark fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 16 ? "CRF Assigned" : "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Development Start</td>
+                                <td>
+                                    @(Model.Start_Date?.ToString("dd-MMM-yyyy") ?? "-")
+                                </td>
+                                <td class="@(Model.Start_Date.HasValue ? "text-primary fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Start_Date.HasValue ? "Started" : "Pending")
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <td>Development Completed</td>
+                                <td>
+                                    @{
+                                        string devDate = "-";
+
+                                        if (Model.Status == 17 || Model.Status == 19)
+                                        {
+                                            devDate = Model.Start_Date?.ToString("dd-MMM-yyyy") ?? "-";
+                                        }
+                                        else if (Model.Status == 18)
+                                        {
+                                            devDate = Model.Pause_Date?.ToString("dd-MMM-yyyy") ?? "-";
+                                        }
+                                        else if (Model.Status >= 20)
+                                        {
+                                            devDate = Model.Complete_Date?.ToString("dd-MMM-yyyy") ?? "-";
+                                        }
+                                    }
+                                    @devDate
+                                </td>
+                                @{
+                                    string devStatusLabel = "Development Pending";
+                                    string devStatusClass = "text-danger fw-bold";
+
+                                    if (Model.Status == 17 || Model.Status == 19)
+                                    {
+                                        devStatusLabel = "Development In-Progress";
+                                        devStatusClass = "text-primary fw-bold";
+                                    }
+                                    else if (Model.Status == 18)
+                                    {
+                                        devStatusLabel = "Development Paused";
+                                        devStatusClass = "text-secondary fw-bold";
+                                    }
+                                    else if (Model.Status >= 20)
+                                    {
+                                        devStatusLabel = "Development Completed";
+                                        devStatusClass = "text-success fw-bold";
+                                    }
+                                }
+                                <td class="@devStatusClass">@devStatusLabel</td>
+                            </tr>
+
+
+                            <tr>
+                                <td>CRF Verification</td>
+                                <td>@(Model.CRF_Verified_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 21 ? "text-success fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 21 ? "CRF Verified" : "Pending")
+                                </td>
+                            </tr>
+
+                            @*<tr>
+            <td>Test Summary Status</td>
+            <td>-</td>
+            <td class="@(Model.Status >= 24 ? "text-primary fw-bold" : "text-danger fw-bold")">
+                @(Model.Status >= 24 ? "Created" : "Pending")
+            </td>
+        </tr>*@
+
+                            <tr>
+                                <td>Quality Assurance</td>
+                                <td>
+                                    @{
+                                        string qaDate = "-";
+
+                                        if (Model.Status == 22)
+                                        {
+                                            qaDate = Model.QA_Start_Date?.ToString("dd-MMM-yyyy") ?? "-";
+                                        }
+                                        else if (Model.Status >= 23)
+                                        {
+                                            qaDate = Model.QA_End_Date?.ToString("dd-MMM-yyyy") ?? "-";
+                                        }
+                                    }
+                                    @qaDate
+                                </td>
+                                @{
+                                    string qaStatusLabel = "Pending";
+                                    string qaStatusClass = "text-danger fw-bold";
+
+                                    if (Model.Status == 22)
+                                    {
+                                        qaStatusLabel = "QA In Progress";
+                                        qaStatusClass = "text-primary fw-bold";
+                                    }
+                                    else if (Model.Status >= 23)
+                                    {
+                                        qaStatusLabel = "QA Completed";
+                                        qaStatusClass = "text-success fw-bold";
+                                    }
+                                }
+                                <td class="@qaStatusClass">@qaStatusLabel</td>
+                            </tr>
+
+                            <tr>
+                                <td>QA Verification</td>
+                                <td>@(Model.QA_Verified_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 25 ? "text-success fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 25 ? "Completed" : "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>UAT</td>
+                                <td>@(Model.QA_Verified_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 26 ? "text-primary fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 26 ? "UAT Sent" : "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Client UAT</td>
+                                <td>@(Model.Client_UAT_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status == 28 ? "text-warning fw-bold" :
+                                     Model.Status >= 27 ? "text-primary fw-bold" :
+                                     "text-danger fw-bold")">
+                                    @(Model.Status == 28 ? "UAT Returned" :
+                                     Model.Status >= 27 ? "UAT Confirmed" :
+                                     "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Production</td>
+                                <td>@(Model.Prod_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 29 ? "text-primary fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 29 ? "Sent for Production" : "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Release</td>
+                                <td>@(Model.Release_Sent_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 30 ? "text-primary fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 30 ? "Sent for Release" : "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Live</td>
+                                <td>@(Model.Release_Ver_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 31 ? "text-success fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 31 ? "Live" : "Pending")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Live & Closed</td>
+                                <td>@(Model.CRF_Close_Date?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                                <td class="@(Model.Status >= 32 ? "text-danger fw-bold" : "text-danger fw-bold")">
+                                    @(Model.Status >= 32 ? "Live & Closed" : "Pending")
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+@section Scripts {
+    <script>
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    </script>
+}
